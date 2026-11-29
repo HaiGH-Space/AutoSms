@@ -71,6 +71,8 @@ fun AutoCallScreen(
         mutableStateOf(android.provider.Settings.canDrawOverlays(context))
     }
 
+    var isStartingCampaignPending by remember { mutableStateOf(false) }
+
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         hasCallPermission =
             (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) &&
@@ -92,25 +94,6 @@ fun AutoCallScreen(
         }
     }
 
-    val handleStartCampaign = {
-        if (recipients.isEmpty()) {
-            Toast.makeText(context, "Vui lòng thêm danh bạ gọi trước khi bắt đầu", Toast.LENGTH_SHORT).show()
-        } else if (hasCallPermission) {
-            viewModel.startCampaign()
-            Toast.makeText(context, "Đã khởi chạy chiến dịch gọi tự động!", Toast.LENGTH_SHORT).show()
-            selectedTab = 2
-        } else {
-            try {
-                val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.fromParts("package", context.packageName, null)
-                }
-                context.startActivity(intent)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-    }
-
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -119,10 +102,16 @@ fun AutoCallScreen(
         val logGranted = permissions[Manifest.permission.READ_CALL_LOG] ?: false
         hasCallPermission = callGranted && stateGranted && logGranted
         if (hasCallPermission) {
-            viewModel.startCampaign()
-            Toast.makeText(context, "Đã khởi chạy chiến dịch gọi tự động!", Toast.LENGTH_SHORT).show()
-            selectedTab = 2
+            if (isStartingCampaignPending) {
+                isStartingCampaignPending = false
+                viewModel.startCampaign()
+                Toast.makeText(context, "Đã khởi chạy chiến dịch gọi tự động!", Toast.LENGTH_SHORT).show()
+                selectedTab = 2
+            } else {
+                Toast.makeText(context, "Đã cấp quyền gọi điện thành công!", Toast.LENGTH_SHORT).show()
+            }
         } else {
+            isStartingCampaignPending = false
             Toast.makeText(context, "Vui lòng cấp quyền gọi điện và nhật ký cuộc gọi trong Cài đặt ứng dụng", Toast.LENGTH_LONG).show()
             try {
                 val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -136,12 +125,39 @@ fun AutoCallScreen(
     }
 
     val requestPermissionAction = {
+        isStartingCampaignPending = false
         val callGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
         val stateGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
         val logGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
         if (callGranted && stateGranted && logGranted) {
             hasCallPermission = true
         } else {
+            try {
+                permissionLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.CALL_PHONE,
+                        Manifest.permission.READ_PHONE_STATE,
+                        Manifest.permission.READ_CALL_LOG
+                    )
+                )
+            } catch (_: Exception) {
+                val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
+                }
+                context.startActivity(intent)
+            }
+        }
+    }
+
+    val handleStartCampaign = {
+        if (recipients.isEmpty()) {
+            Toast.makeText(context, "Vui lòng thêm danh bạ gọi trước khi bắt đầu", Toast.LENGTH_SHORT).show()
+        } else if (hasCallPermission) {
+            viewModel.startCampaign()
+            Toast.makeText(context, "Đã khởi chạy chiến dịch gọi tự động!", Toast.LENGTH_SHORT).show()
+            selectedTab = 2
+        } else {
+            isStartingCampaignPending = true
             try {
                 permissionLauncher.launch(
                     arrayOf(
