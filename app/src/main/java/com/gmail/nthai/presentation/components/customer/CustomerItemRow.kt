@@ -56,9 +56,10 @@ fun CustomerItemCard(
     onClick: () -> Unit,
     isBlacklisted: Boolean = false,
     onAddToBlacklist: (() -> Unit)? = null,
+    precomputedName: String? = null,
     modifier: Modifier = Modifier
 ) {
-    val customerName = remember(customer.customFields) {
+    val customerName = precomputedName ?: remember(customer.customFields) {
         val nameEntry = customer.customFields.entries.find { (k, _) ->
             k.contains("tên", ignoreCase = true) || k.contains("ten", ignoreCase = true) || k.contains("name", ignoreCase = true)
         }

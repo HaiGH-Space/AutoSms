@@ -1,5 +1,6 @@
 package com.gmail.nthai.presentation.viewmodel
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gmail.nthai.domain.model.Customer
@@ -15,6 +16,7 @@ import com.gmail.nthai.domain.usecase.DetectVietnameseCarrierUseCase
 import com.gmail.nthai.domain.usecase.ImportCustomerExcelUseCase
 import com.gmail.nthai.service.SendingServiceState
 import com.gmail.nthai.service.SmsForegroundService
+import com.gmail.nthai.util.PhoneNumberUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,17 +24,28 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
 import java.io.InputStream
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 import com.gmail.nthai.domain.model.PendingImportState
+
+@Immutable
+data class CustomerListItemUi(
+    val customer: Customer,
+    val name: String,
+    val carrierName: String?,
+    val isBlacklisted: Boolean
+)
 
 enum class CustomerFilter {
     ALL, PENDING, SENT, FAILED
@@ -71,6 +84,11 @@ class CustomerViewModel @Inject constructor(
     private val searchQuery = MutableStateFlow("")
     val query: StateFlow<String> = searchQuery
 
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    private val debouncedQuery = searchQuery
+        .debounce(250L)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
+
     private val selectedFilter = MutableStateFlow(CustomerFilter.ALL)
     val filter: StateFlow<CustomerFilter> = selectedFilter
 
@@ -89,8 +107,17 @@ class CustomerViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    private val _hasLoadedCustomers = MutableStateFlow(false)
+    private val _isInitialLoadDone = MutableStateFlow(false)
+    val isInitialLoadDone: StateFlow<Boolean> = _isInitialLoadDone.asStateFlow()
+
+    private val allCustomers: StateFlow<List<Customer>> = customerRepository.getAllCustomers()
+        .onEach { _hasLoadedCustomers.value = true }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val selectedCustomerCount: StateFlow<Int> = combine(
-        customerRepository.getAllCustomers(),
+        allCustomers,
         selectedSimSlot
     ) { customers, simSlot ->
         var count = 0
@@ -114,8 +141,8 @@ class CustomerViewModel @Inject constructor(
     val importLoadingMessage: StateFlow<String> = _importLoadingMessage.asStateFlow()
 
     val customersState: StateFlow<List<Customer>> = combine(
-        customerRepository.getAllCustomers(),
-        searchQuery,
+        allCustomers,
+        debouncedQuery,
         selectedFilter,
         selectedCarrierFilter,
         selectedSimSlot
@@ -190,6 +217,59 @@ class CustomerViewModel @Inject constructor(
         }
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val itemUiCache = ConcurrentHashMap<Long, Pair<Int, CustomerListItemUi>>()
+
+    val customerItemsState: StateFlow<List<CustomerListItemUi>> = combine(
+        customersState,
+        blacklistedPhones,
+        _hasLoadedCustomers
+    ) { customers, blacklisted, hasLoaded ->
+        val items = customers.map { customer ->
+            val contentHash = customer.phone.hashCode() + customer.customFields.hashCode()
+            val cached = itemUiCache[customer.id]
+            val normalized = PhoneNumberUtils.normalizePhoneNumber(customer.phone)
+            val isBl = blacklisted.contains(normalized)
+
+            if (cached != null && cached.first == contentHash && cached.second.isBlacklisted == isBl && cached.second.customer == customer) {
+                cached.second
+            } else {
+                val nameEntry = customer.customFields.entries.find { (k, _) ->
+                    k.contains("tên", ignoreCase = true) ||
+                        k.contains("ten", ignoreCase = true) ||
+                        k.contains("name", ignoreCase = true)
+                }
+                val name = nameEntry?.value
+                    ?: customer.customFields.values.firstOrNull { it.isNotBlank() }
+                    ?: customer.phone
+                val carrierName = DetectVietnameseCarrierUseCase.detect(customer.phone)
+                val created = CustomerListItemUi(
+                    customer = customer,
+                    name = name,
+                    carrierName = carrierName,
+                    isBlacklisted = isBl
+                )
+                itemUiCache[customer.id] = Pair(contentHash, created)
+                created
+            }
+        }
+        if (hasLoaded) {
+            _isInitialLoadDone.value = true
+        }
+        items
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val allFilteredSelected: StateFlow<Boolean> = customersState
+        .map { customers -> customers.isNotEmpty() && customers.all { it.isSelected } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    init {
+        viewModelScope.launch {
+            customerItemsState.collect { }
+        }
+    }
 
     fun updateSearchQuery(query: String) {
         searchQuery.value = query

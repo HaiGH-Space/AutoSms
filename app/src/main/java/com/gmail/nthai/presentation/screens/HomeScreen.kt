@@ -83,7 +83,9 @@ fun HomeScreen(
     configViewModel: ConfigViewModel = hiltViewModel(),
     dashboardViewModel: HomeDashboardViewModel = hiltViewModel(),
     updateViewModel: UpdateViewModel = hiltViewModel(),
-    customerViewModel: CustomerViewModel = hiltViewModel()
+    customerViewModel: CustomerViewModel = LocalContext.current.findComponentActivity()?.let { activity ->
+        hiltViewModel(viewModelStoreOwner = activity)
+    } ?: hiltViewModel()
 ) {
     val context = LocalContext.current
     val updateState by updateViewModel.updateState.collectAsStateWithLifecycle()

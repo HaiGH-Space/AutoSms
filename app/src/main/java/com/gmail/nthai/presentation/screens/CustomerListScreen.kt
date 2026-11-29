@@ -1,7 +1,10 @@
 package com.gmail.nthai.presentation.screens
 
+import android.content.Context
+import android.content.ContextWrapper
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -57,10 +60,13 @@ fun CustomerListScreen(
     showTopBar: Boolean = true,
     onBack: (() -> Unit)? = null,
     onStartSending: (() -> Unit)? = null,
-    viewModel: CustomerViewModel = hiltViewModel()
+    viewModel: CustomerViewModel = LocalContext.current.findComponentActivity()?.let { activity ->
+        hiltViewModel(viewModelStoreOwner = activity)
+    } ?: hiltViewModel()
 ) {
     val context = LocalContext.current
-    val customers by viewModel.customersState.collectAsStateWithLifecycle()
+    val customerItems by viewModel.customerItemsState.collectAsStateWithLifecycle()
+    val allSelected by viewModel.allFilteredSelected.collectAsStateWithLifecycle()
     val blacklistedPhones by viewModel.blacklistedPhones.collectAsStateWithLifecycle()
     val searchQuery by viewModel.query.collectAsStateWithLifecycle()
     val selectedFilter by viewModel.filter.collectAsStateWithLifecycle()
@@ -134,7 +140,7 @@ fun CustomerListScreen(
                                 tint = Color(0xFF171717)
                             )
                         }
-                        if (customers.isNotEmpty()) {
+                        if (customerItems.isNotEmpty()) {
                             IconButton(onClick = { showResetDialog = true }, enabled = !isSending) {
                                 Icon(
                                     Icons.Default.Refresh,
@@ -196,12 +202,11 @@ fun CustomerListScreen(
             )
 
             // Select All & Counters Bar
-            if (customers.isNotEmpty()) {
-                val allSelected = remember(customers) { customers.all { it.isSelected } }
+            if (customerItems.isNotEmpty()) {
                 CustomerSelectionBar(
                     allSelected = allSelected,
                     selectedCount = selectedCustomerCount,
-                    totalCount = customers.size,
+                    totalCount = customerItems.size,
                     onSelectAllChange = { viewModel.selectAll(it) },
                     onImportClick = if (!showTopBar) {
                         {
@@ -212,7 +217,7 @@ fun CustomerListScreen(
             }
 
             // Customer List or Empty State
-            if (customers.isEmpty()) {
+            if (customerItems.isEmpty()) {
                 CustomerEmptyState(
                     onImportClick = {
                         filePickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -227,21 +232,19 @@ fun CustomerListScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(
-                        items = customers,
-                        key = { it.id },
+                        items = customerItems,
+                        key = { it.customer.id },
                         contentType = { "customer_item" }
-                    ) { customer ->
-                        val isBlacklisted = remember(customer.phone, blacklistedPhones) {
-                            val normalized = PhoneNumberUtils.normalizePhoneNumber(customer.phone)
-                            blacklistedPhones.contains(normalized)
-                        }
+                    ) { item ->
+                        val customer = item.customer
                         CustomerItemCard(
                             customer = customer,
                             onToggleSelection = remember(customer) { { onToggleSelection(customer) } },
                             onDelete = remember(customer) { { onDeleteCustomer(customer) } },
                             onClick = remember(customer) { { onSelectCustomer(customer) } },
-                            isBlacklisted = isBlacklisted,
-                            onAddToBlacklist = remember(customer) { { onAddToBlacklist(customer) } }
+                            isBlacklisted = item.isBlacklisted,
+                            onAddToBlacklist = remember(customer) { { onAddToBlacklist(customer) } },
+                            precomputedName = item.name
                         )
                     }
                     item(key = "bottom_spacer", contentType = "spacer") {
@@ -304,4 +307,10 @@ fun CustomerListScreen(
             onDismiss = { showResetDialog = false }
         )
     }
+}
+
+internal tailrec fun Context.findComponentActivity(): ComponentActivity? = when (this) {
+    is ComponentActivity -> this
+    is ContextWrapper -> baseContext.findComponentActivity()
+    else -> null
 }
