@@ -113,6 +113,7 @@ fun ZaloScreen(
         tabs = tabs,
         selectedTabIndex = selectedTab,
         onTabSelected = { selectedTab = it },
+        showTopBar = false,
         navigationIcon = if (showTopBarBackIcon) {
             {
                 IconButton(onClick = onBack) {

@@ -30,7 +30,8 @@ fun AutoSmsScreen(
         title = "Tự động gửi SMS",
         tabs = tabs,
         selectedTabIndex = selectedTab,
-        onTabSelected = { selectedTab = it }
+        onTabSelected = { selectedTab = it },
+        showTopBar = false
     ) { currentTab ->
         when (currentTab) {
             0 -> CustomerListScreen(

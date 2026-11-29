@@ -202,7 +202,12 @@ fun CustomerListScreen(
                     allSelected = allSelected,
                     selectedCount = selectedCustomerCount,
                     totalCount = customers.size,
-                    onSelectAllChange = { viewModel.selectAll(it) }
+                    onSelectAllChange = { viewModel.selectAll(it) },
+                    onImportClick = if (!showTopBar) {
+                        {
+                            filePickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                        }
+                    } else null
                 )
             }
 

@@ -6,7 +6,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 
 import androidx.compose.material.icons.filled.Phone
@@ -20,7 +20,7 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     }
 
     data object Progress : Screen("progress", "Gửi tin", Icons.AutoMirrored.Filled.Send)
-    data object Management : Screen("management", "Quản lý", Icons.Default.Tune)
+    data object Management : Screen("management", "Cài đặt", Icons.Default.Settings)
 
     data object AutoSms : Screen("auto_sms", "Gửi SMS", Icons.AutoMirrored.Filled.Send)
     data object AutoZalo : Screen("auto_zalo", "Gửi Zalo", Icons.AutoMirrored.Filled.Chat)

@@ -196,6 +196,7 @@ fun AutoCallScreen(
         tabs = tabs,
         selectedTabIndex = selectedTab,
         onTabSelected = { selectedTab = it },
+        showTopBar = false,
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(

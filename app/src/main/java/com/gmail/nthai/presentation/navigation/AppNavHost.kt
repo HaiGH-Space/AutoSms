@@ -31,7 +31,6 @@ import com.gmail.nthai.presentation.screens.ZaloScreen
 fun AppNavHost() {
     val navController = rememberNavController()
     val screens = listOf(
-        Screen.Home,
         Screen.AutoSms,
         Screen.AutoZalo,
         Screen.AutoCall,
@@ -51,7 +50,6 @@ fun AppNavHost() {
             ) {
                 screens.forEach { screen ->
                     val isSelected = when (screen) {
-                        Screen.Home -> currentRoute == Screen.Home.route
                         Screen.AutoSms -> currentRoute == Screen.AutoSms.route || currentRoute?.startsWith(
                             Screen.Customers.BASE_ROUTE
                         ) == true
@@ -67,21 +65,7 @@ fun AppNavHost() {
                     NavigationBarItem(
                         selected = isSelected,
                         onClick = {
-                            if (screen == Screen.Home) {
-                                if (currentRoute != Screen.Home.route &&
-                                    !navController.popBackStack(
-                                        Screen.Home.route,
-                                        inclusive = false
-                                    )
-                                ) {
-                                    navController.navigate(Screen.Home.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            inclusive = true
-                                        }
-                                        launchSingleTop = true
-                                    }
-                                }
-                            } else if (!isSelected) {
+                            if (!isSelected) {
                                 navController.navigate(targetRoute) {
                                     popUpTo(navController.graph.findStartDestination().id) {
                                         saveState = true
@@ -107,7 +91,7 @@ fun AppNavHost() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Screen.Home.route,
+            startDestination = Screen.AutoSms.route,
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Home.route) {

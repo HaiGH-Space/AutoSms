@@ -48,20 +48,23 @@ fun FeatureCampaignScaffold(
     actions: (@Composable RowScope.() -> Unit)? = null,
     containerColor: Color = Color(0xFFFAFAFA),
     topBarContainerColor: Color = Color(0xFFFFFFFF),
+    showTopBar: Boolean = true,
     content: @Composable (selectedTabIndex: Int) -> Unit
 ) {
     Scaffold(
         modifier = modifier,
         topBar = {
             Column {
-                AutoSmsTopAppBar(
-                    title = title,
-                    subtitle = subtitle,
-                    navigationIcon = navigationIcon,
-                    leadingContent = leadingContent,
-                    actions = actions,
-                    containerColor = topBarContainerColor
-                )
+                if (showTopBar) {
+                    AutoSmsTopAppBar(
+                        title = title,
+                        subtitle = subtitle,
+                        navigationIcon = navigationIcon,
+                        leadingContent = leadingContent,
+                        actions = actions,
+                        containerColor = topBarContainerColor
+                    )
+                }
                 SecondaryTabRow(
                     selectedTabIndex = selectedTabIndex.coerceIn(0, (tabs.size - 1).coerceAtLeast(0)),
                     containerColor = topBarContainerColor,
