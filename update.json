@@ -3,22 +3,22 @@
     "versionName": "0.2.0-hotfix",
     "releaseType": "official",
     "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/download/v0.2.0-hotfix/AutoSms-v0.2.0-hotfix.apk",
-    "releaseNotes": "[BẢN VÁ NÓNG 0.2.0-HOTFIX]\n- Cải thiện cơ chế kiểm tra và cập nhật ứng dụng tự động trực tiếp trong ứng dụng.",
+    "releaseNotes": "[B\u1ea2N V\u00c1 N\u00d3NG 0.2.0-HOTFIX]\n- C\u1ea3i thi\u1ec7n c\u01a1 ch\u1ebf ki\u1ec3m tra v\u00e0 c\u1eadp nh\u1eadt \u1ee9ng d\u1ee5ng t\u1ef1 \u0111\u1ed9ng tr\u1ef1c ti\u1ebfp trong \u1ee9ng d\u1ee5ng.",
     "forceUpdate": false,
     "release": {
         "versionCode": 12,
         "versionName": "0.2.0-hotfix",
         "releaseType": "official",
         "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/download/v0.2.0-hotfix/AutoSms-v0.2.0-hotfix.apk",
-        "releaseNotes": "[BẢN VÁ NÓNG 0.2.0-HOTFIX]\n- Cải thiện cơ chế kiểm tra và cập nhật ứng dụng tự động trực tiếp trong ứng dụng.",
+        "releaseNotes": "[B\u1ea2N V\u00c1 N\u00d3NG 0.2.0-HOTFIX]\n- C\u1ea3i thi\u1ec7n c\u01a1 ch\u1ebf ki\u1ec3m tra v\u00e0 c\u1eadp nh\u1eadt \u1ee9ng d\u1ee5ng t\u1ef1 \u0111\u1ed9ng tr\u1ef1c ti\u1ebfp trong \u1ee9ng d\u1ee5ng.",
         "forceUpdate": false
     },
     "prerelease": {
-        "versionCode": 2124,
-        "versionName": "0.2.1-beta.5",
+        "versionCode": 2125,
+        "versionName": "0.2.1-beta.6",
         "releaseType": "beta",
-        "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/download/v0.2.1-beta.5/AutoSms-v0.2.1-beta.5.apk",
-        "releaseNotes": "[BẢN THỬ NGHIỆM 0.2.1]\n- Bổ sung tính năng Tự động gọi thoại (Auto Call) và tự động theo dõi thời lượng cuộc gọi; khởi chạy chiến dịch mượt mà ngay khi được cấp quyền.\n- Tích hợp tính năng Quản lý danh sách đen giúp tự động chặn số liên lạc không mong muốn trên SMS, Cuộc gọi và Zalo.\n- Hỗ trợ chọn cột trực quan khi nhập danh sách từ file Excel và hiển thị bảng nổi tên người gọi tiện lợi.\n- Tối ưu hóa hiệu năng quản lý danh sách khách hàng, tăng tốc độ xử lý và cải thiện trải nghiệm giao diện điều hướng mượt mà hơn.",
+        "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/download/v0.2.1-beta.6/AutoSms-v0.2.1-beta.6.apk",
+        "releaseNotes": "[B\u1ea2N TH\u1eec NGHI\u1ec6M 0.2.1]\n- B\u1ed5 sung t\u00ednh n\u0103ng T\u1ef1 \u0111\u1ed9ng g\u1ecdi tho\u1ea1i (Auto Call) v\u00e0 t\u1ef1 \u0111\u1ed9ng theo d\u00f5i th\u1eddi l\u01b0\u1ee3ng cu\u1ed9c g\u1ecdi; kh\u1edfi ch\u1ea1y chi\u1ebfn d\u1ecbch m\u01b0\u1ee3t m\u00e0 ngay khi \u0111\u01b0\u1ee3c c\u1ea5p quy\u1ec1n.\n- T\u00edch h\u1ee3p t\u00ednh n\u0103ng Qu\u1ea3n l\u00fd danh s\u00e1ch \u0111en gi\u00fap t\u1ef1 \u0111\u1ed9ng ch\u1eb7n s\u1ed1 li\u00ean l\u1ea1c kh\u00f4ng mong mu\u1ed1n tr\u00ean SMS, Cu\u1ed9c g\u1ecdi v\u00e0 Zalo.\n- H\u1ed7 tr\u1ee3 ch\u1ecdn c\u1ed9t tr\u1ef1c quan khi nh\u1eadp danh s\u00e1ch t\u1eeb file Excel v\u00e0 hi\u1ec3n th\u1ecb b\u1ea3ng n\u1ed5i t\u00ean ng\u01b0\u1eddi g\u1ecdi ti\u1ec7n l\u1ee3i.\n- T\u1ed1i \u01b0u h\u00f3a hi\u1ec7u n\u0103ng qu\u1ea3n l\u00fd danh s\u00e1ch kh\u00e1ch h\u00e0ng, t\u0103ng t\u1ed1c \u0111\u1ed9 x\u1eed l\u00fd v\u00e0 c\u1ea3i thi\u1ec7n tr\u1ea3i nghi\u1ec7m giao di\u1ec7n \u0111i\u1ec1u h\u01b0\u1edbng m\u01b0\u1ee3t m\u00e0 h\u01a1n.",
         "forceUpdate": false
     }
 }
