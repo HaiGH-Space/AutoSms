@@ -9,5 +9,6 @@ data class SmsTemplateEntity(
     val title: String,
     val content: String,
     val isSelected: Boolean = false,
+    val type: String = "SMS",
     val updatedAt: Long = System.currentTimeMillis()
 )

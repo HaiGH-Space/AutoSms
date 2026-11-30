@@ -18,8 +18,18 @@ class TemplateRepositoryImpl(
         }
     }
 
+    override fun getTemplatesByType(type: String): Flow<List<SmsTemplate>> {
+        return smsTemplateDao.getTemplatesByType(type).map { entities ->
+            entities.map { it.toDomain() }
+        }
+    }
+
     override fun getSelectedTemplate(): Flow<SmsTemplate?> {
         return smsTemplateDao.getSelectedTemplate().map { it?.toDomain() }
+    }
+
+    override fun getSelectedTemplateByType(type: String): Flow<SmsTemplate?> {
+        return smsTemplateDao.getSelectedTemplateByType(type).map { it?.toDomain() }
     }
 
     override fun getTemplateById(id: Long): Flow<SmsTemplate?> {
@@ -36,5 +46,9 @@ class TemplateRepositoryImpl(
 
     override suspend fun setSelectedTemplate(id: Long) {
         smsTemplateDao.setSelectedTemplate(id)
+    }
+
+    override suspend fun setSelectedTemplateForType(id: Long, type: String) {
+        smsTemplateDao.setSelectedTemplateForType(id, type)
     }
 }

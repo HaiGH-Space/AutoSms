@@ -40,8 +40,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gmail.nthai.domain.model.Customer
 import com.gmail.nthai.presentation.components.ExcelImportDialogs
-import com.gmail.nthai.presentation.components.common.AutoSmsSearchBar
 import com.gmail.nthai.presentation.components.common.AutoSmsTopAppBar
+import com.gmail.nthai.presentation.components.common.CustomerSearchBarWithActions
 import com.gmail.nthai.presentation.components.customer.CustomerBottomSendingBar
 import com.gmail.nthai.presentation.components.customer.CustomerDetailDialog
 import com.gmail.nthai.presentation.components.customer.CustomerEmptyState
@@ -185,12 +185,15 @@ fun CustomerListScreen(
                 onSelectSimSlot = { viewModel.selectSimSlot(it) }
             )
 
-            // Search Bar
-            AutoSmsSearchBar(
+            // Search Bar & Actions
+            CustomerSearchBarWithActions(
                 query = searchQuery,
                 onQueryChange = { viewModel.updateSearchQuery(it) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = "Tìm theo tên, số điện thoại, mã HĐ..."
+                placeholder = "Tìm theo tên, số điện thoại, mã HĐ...",
+                onImportExcelClick = {
+                    filePickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                },
+                modifier = Modifier.fillMaxWidth()
             )
 
             // Filters Section
@@ -207,12 +210,7 @@ fun CustomerListScreen(
                     allSelected = allSelected,
                     selectedCount = selectedCustomerCount,
                     totalCount = customerItems.size,
-                    onSelectAllChange = { viewModel.selectAll(it) },
-                    onImportClick = if (!showTopBar) {
-                        {
-                            filePickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                        }
-                    } else null
+                    onSelectAllChange = { viewModel.selectAll(it) }
                 )
             }
 

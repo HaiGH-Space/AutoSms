@@ -353,11 +353,14 @@ class SmsSendingEngineTest {
 
     private class FakeTemplateRepository : TemplateRepository {
         override fun getSelectedTemplate(): Flow<SmsTemplate?> = flowOf(SmsTemplate(content = "Xin chào"))
+        override fun getSelectedTemplateByType(type: String): Flow<SmsTemplate?> = flowOf(SmsTemplate(content = "Xin chào", type = type))
         override fun getAllTemplates(): Flow<List<SmsTemplate>> = flowOf(listOf(SmsTemplate(content = "Xin chào")))
+        override fun getTemplatesByType(type: String): Flow<List<SmsTemplate>> = flowOf(listOf(SmsTemplate(content = "Xin chào", type = type)))
         override fun getTemplateById(id: Long): Flow<SmsTemplate?> = flowOf(listOf(SmsTemplate(content = "Xin chào")).firstOrNull())
         override suspend fun saveTemplate(template: SmsTemplate): Long = 1L
         override suspend fun deleteTemplate(id: Long) {}
         override suspend fun setSelectedTemplate(id: Long) {}
+        override suspend fun setSelectedTemplateForType(id: Long, type: String) {}
     }
 
     private class FakeSendingLogRepository : SendingLogRepository {

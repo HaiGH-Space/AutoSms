@@ -100,7 +100,7 @@ class ZaloSendingEngine @Inject constructor(
                         id = recipient.id,
                         phone = recipient.phone,
                         status = com.gmail.nthai.domain.model.CustomerStatus.PENDING,
-                        customFields = mapOf("tên" to recipient.name)
+                        customFields = recipient.customFields
                     )
                     val messageText = parseSpintaxUseCase(messageTemplate, dummyCustomer)
 
@@ -137,7 +137,7 @@ class ZaloSendingEngine @Inject constructor(
                     id = recipient.id,
                     phone = recipient.phone,
                     status = com.gmail.nthai.domain.model.CustomerStatus.PENDING,
-                    customFields = mapOf("tên" to recipient.name)
+                    customFields = recipient.customFields
                 )
                 val messageText = parseSpintaxUseCase(messageTemplate, dummyCustomer)
 

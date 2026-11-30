@@ -54,6 +54,7 @@ fun SmsTemplateEntity.toDomain(): SmsTemplate = SmsTemplate(
     title = title,
     content = content,
     isSelected = isSelected,
+    type = type,
     updatedAt = updatedAt
 )
 
@@ -62,6 +63,7 @@ fun SmsTemplate.toEntity(): SmsTemplateEntity = SmsTemplateEntity(
     title = title,
     content = content,
     isSelected = isSelected,
+    type = type,
     updatedAt = updatedAt
 )
 

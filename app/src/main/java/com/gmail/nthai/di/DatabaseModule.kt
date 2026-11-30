@@ -182,6 +182,12 @@ object DatabaseModule {
         }
     }
 
+    internal val MIGRATION_15_16 = object : Migration(15, 16) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE templates ADD COLUMN type TEXT NOT NULL DEFAULT 'SMS'")
+        }
+    }
+
     val ALL_MIGRATIONS = arrayOf(
         MIGRATION_1_2,
         MIGRATION_4_5,
@@ -194,7 +200,8 @@ object DatabaseModule {
         MIGRATION_11_12,
         MIGRATION_12_13,
         MIGRATION_13_14,
-        MIGRATION_14_15
+        MIGRATION_14_15,
+        MIGRATION_15_16
     )
 
     @Provides

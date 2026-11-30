@@ -37,8 +37,8 @@ fun ZaloConfigTab(
     templates: List<SmsTemplate> = emptyList(),
     selectedTemplateId: Long? = null,
     onSelectTemplate: (SmsTemplate) -> Unit = {},
-    messageContent: String = "{Xin chào|Chào} {ten_khach}, bên em đang có chương trình ưu đãi tri ân khách hàng. Vui lòng nhắn tin lại để nhận mã giảm giá nhé!",
-    onMessageContentChange: (String) -> Unit = {},
+    templatePreview: String = "",
+    onRefreshPreview: () -> Unit = {},
     delayRange: ClosedFloatingPointRange<Float> = 20f..30f,
     onDelayRangeChange: (ClosedFloatingPointRange<Float>) -> Unit = {},
     autoAddFriend: Boolean = false,
@@ -65,13 +65,13 @@ fun ZaloConfigTab(
             onOpenAccessibilitySettings = onOpenAccessibilitySettings
         )
 
-        // 2. Message Template & Spintax Card
+        // 2. Message Template Selector & Preview Card
         ZaloMessageTemplateCard(
             templates = templates,
             selectedTemplateId = selectedTemplateId,
             onSelectTemplate = onSelectTemplate,
-            messageContent = messageContent,
-            onMessageContentChange = onMessageContentChange
+            templatePreview = templatePreview,
+            onRefreshPreview = onRefreshPreview
         )
 
         // 3. Sending Interval & Anti-Block Settings Card

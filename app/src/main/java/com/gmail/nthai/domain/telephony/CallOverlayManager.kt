@@ -7,10 +7,12 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.provider.Settings
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -52,15 +54,23 @@ class CallOverlayManager @Inject constructor(
                 createOverlayView()
             }
 
-            nameTextView?.text = name.ifBlank { phone }
+            val displayName = name.ifBlank { phone }
+            nameTextView?.text = displayName
             phoneTextView?.text = "SĐT: $phone"
 
-            if ((overlayView?.parent == null) && (windowManager != null)) {
-                val density = context.resources.displayMetrics.density
-                val screenWidth = context.resources.displayMetrics.widthPixels
-                val defaultX = (screenWidth - (220 * density).toInt()).coerceAtLeast(0) / 2
-                val defaultY = (100 * density).toInt()
+            val displayMetrics = context.resources.displayMetrics
+            val density = displayMetrics.density
+            val screenWidth = displayMetrics.widthPixels
+            val screenHeight = displayMetrics.heightPixels
 
+            val estimatedCardWidth = (300 * density).toInt().coerceAtMost((screenWidth * 0.88).toInt())
+            val defaultX = (screenWidth - estimatedCardWidth).coerceAtLeast(0) / 2
+            val defaultY = (100 * density).toInt()
+
+            val currentX = (lastX ?: defaultX).coerceIn(0, (screenWidth - 100).coerceAtLeast(0))
+            val currentY = (lastY ?: defaultY).coerceIn(0, (screenHeight - 100).coerceAtLeast(0))
+
+            if (overlayView?.parent == null && windowManager != null) {
                 val layoutParams = WindowManager.LayoutParams(
                     WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.WRAP_CONTENT,
@@ -75,11 +85,16 @@ class CallOverlayManager @Inject constructor(
                     PixelFormat.TRANSLUCENT,
                 ).apply {
                     gravity = Gravity.TOP or Gravity.START
-                    x = lastX ?: defaultX
-                    y = lastY ?: defaultY
+                    x = currentX
+                    y = currentY
                 }
 
                 windowManager?.addView(overlayView, layoutParams)
+            } else if (overlayView?.parent != null && windowManager != null) {
+                val lp = overlayView?.layoutParams as? WindowManager.LayoutParams
+                if (lp != null) {
+                    windowManager?.updateViewLayout(overlayView, lp)
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -98,13 +113,18 @@ class CallOverlayManager @Inject constructor(
 
     @SuppressLint("ClickableViewAccessibility")
     private fun createOverlayView() {
-        val density = context.resources.displayMetrics.density
+        val displayMetrics = context.resources.displayMetrics
+        val density = displayMetrics.density
+        val screenWidth = displayMetrics.widthPixels
+
+        val minCardWidth = (280 * density).toInt().coerceAtMost(screenWidth)
 
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            val padH = (18 * density).toInt()
-            val padV = (10 * density).toInt()
+            val padH = (16 * density).toInt()
+            val padV = (12 * density).toInt()
             setPadding(padH, padV, padH, padV)
+            minimumWidth = minCardWidth
 
             val backgroundDrawable = GradientDrawable().apply {
                 setColor(Color.parseColor("#171717"))
@@ -121,7 +141,7 @@ class CallOverlayManager @Inject constructor(
             val barHeight = (4 * density).toInt()
             layoutParams = LinearLayout.LayoutParams(barWidth, barHeight).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
-                bottomMargin = (6 * density).toInt()
+                bottomMargin = (8 * density).toInt()
             }
             background = GradientDrawable().apply {
                 setColor(Color.parseColor("#555555"))
@@ -134,17 +154,39 @@ class CallOverlayManager @Inject constructor(
             setTextColor(Color.parseColor("#0070F3"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
 
         val nameTv = TextView(context).apply {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
+            maxLines = 3
+            ellipsize = TextUtils.TruncateAt.END
+            setSingleLine(false)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (4 * density).toInt()
+                bottomMargin = (2 * density).toInt()
+            }
         }
 
         val phoneTv = TextView(context).apply {
             setTextColor(Color.parseColor("#AAAAAA"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
 
         container.addView(dragHandle)
@@ -155,6 +197,9 @@ class CallOverlayManager @Inject constructor(
         // Drag to move overlay across screen
         container.setOnTouchListener { _, event ->
             val lp = container.layoutParams as? WindowManager.LayoutParams ?: return@setOnTouchListener false
+            val sWidth = context.resources.displayMetrics.widthPixels
+            val sHeight = context.resources.displayMetrics.heightPixels
+
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
                     initialX = lp.x
@@ -164,8 +209,11 @@ class CallOverlayManager @Inject constructor(
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    val newX = initialX + (event.rawX - initialTouchX).toInt()
-                    val newY = initialY + (event.rawY - initialTouchY).toInt()
+                    val newX = (initialX + (event.rawX - initialTouchX).toInt())
+                        .coerceIn(0, (sWidth - 100).coerceAtLeast(0))
+                    val newY = (initialY + (event.rawY - initialTouchY).toInt())
+                        .coerceIn(0, (sHeight - 100).coerceAtLeast(0))
+
                     lp.x = newX
                     lp.y = newY
                     lastX = newX
@@ -189,3 +237,4 @@ class CallOverlayManager @Inject constructor(
         overlayView = container
     }
 }
+

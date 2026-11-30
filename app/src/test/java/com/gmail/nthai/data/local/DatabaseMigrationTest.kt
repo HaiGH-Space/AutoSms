@@ -11,7 +11,7 @@ class DatabaseMigrationTest {
     fun testAllMigrationsDefinedAndOrdered() {
         val migrations = DatabaseModule.ALL_MIGRATIONS
         assertNotNull(migrations)
-        assertEquals(12, migrations.size)
+        assertEquals(13, migrations.size)
 
         // Verify version pairs
         assertEquals(1, migrations[0].startVersion)
@@ -49,11 +49,14 @@ class DatabaseMigrationTest {
 
         assertEquals(14, migrations[11].startVersion)
         assertEquals(15, migrations[11].endVersion)
+
+        assertEquals(15, migrations[12].startVersion)
+        assertEquals(16, migrations[12].endVersion)
     }
 
     @Test
     fun testLatestDatabaseVersionMatchesAppDatabase() {
         val latestMigration = DatabaseModule.ALL_MIGRATIONS.last()
-        assertEquals(15, latestMigration.endVersion)
+        assertEquals(16, latestMigration.endVersion)
     }
 }

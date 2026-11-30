@@ -53,7 +53,7 @@ fun ZaloScreen(
     val isAccessibilityEnabled by viewModel.isAccessibilityEnabled.collectAsState()
     val templates by viewModel.templates.collectAsState()
     val selectedTemplateId by viewModel.selectedTemplateId.collectAsState()
-    val messageContent by viewModel.messageContent.collectAsState()
+    val templatePreview by viewModel.templatePreview.collectAsState()
     val delayRange by viewModel.delayRange.collectAsState()
     val autoAddFriend by viewModel.autoAddFriend.collectAsState()
     val sendOnlyIfUnsent by viewModel.sendOnlyIfUnsent.collectAsState()
@@ -132,8 +132,8 @@ fun ZaloScreen(
                 templates = templates,
                 selectedTemplateId = selectedTemplateId,
                 onSelectTemplate = { viewModel.selectTemplate(it) },
-                messageContent = messageContent,
-                onMessageContentChange = { viewModel.messageContent.value = it },
+                templatePreview = templatePreview,
+                onRefreshPreview = { viewModel.generateZaloPreview() },
                 delayRange = delayRange,
                 onDelayRangeChange = { viewModel.delayRange.value = it },
                 autoAddFriend = autoAddFriend,
