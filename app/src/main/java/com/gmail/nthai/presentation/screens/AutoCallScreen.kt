@@ -12,7 +12,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -28,7 +28,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.gmail.nthai.presentation.components.ExcelImportDialogs
-import com.gmail.nthai.presentation.components.autocall.CallConfigTab
 import com.gmail.nthai.presentation.components.autocall.CallProgressTab
 import com.gmail.nthai.presentation.components.autocall.CallRecipientTab
 import com.gmail.nthai.presentation.components.common.CampaignTabItem
@@ -38,7 +37,8 @@ import com.gmail.nthai.presentation.components.common.FeatureCampaignScaffold
 fun AutoCallScreen(
     viewModel: AutoCallViewModel = hiltViewModel(),
     initialTab: Int = 0,
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    onOpenSettings: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var selectedTab by rememberSaveable { mutableIntStateOf(initialTab) }
@@ -155,7 +155,7 @@ fun AutoCallScreen(
         } else if (hasCallPermission) {
             viewModel.startCampaign()
             Toast.makeText(context, "Đã khởi chạy chiến dịch gọi tự động!", Toast.LENGTH_SHORT).show()
-            selectedTab = 2
+            selectedTab = 1
         } else {
             isStartingCampaignPending = true
             try {
@@ -186,7 +186,6 @@ fun AutoCallScreen(
     }
 
     val tabs = listOf(
-        CampaignTabItem("Soạn & Cấu hình", Icons.Default.Tune),
         CampaignTabItem("Danh sách gọi", Icons.Default.People),
         CampaignTabItem("Tiến độ gọi", Icons.AutoMirrored.Filled.Send)
     )
@@ -196,18 +195,10 @@ fun AutoCallScreen(
         tabs = tabs,
         selectedTabIndex = selectedTab,
         onTabSelected = { selectedTab = it },
-        showTopBar = false,
-        navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = Color(0xFF171717)
-                )
-            }
-        },
+        showTopBar = true,
+        navigationIcon = null,
         actions = {
-            if (selectedTab == 1 && recipients.isNotEmpty()) {
+            if (selectedTab == 0 && recipients.isNotEmpty()) {
                 IconButton(onClick = { viewModel.resetStatus() }) {
                     Icon(
                         Icons.Default.Refresh,
@@ -223,29 +214,17 @@ fun AutoCallScreen(
                     )
                 }
             }
+            IconButton(onClick = onOpenSettings) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = "Cài đặt tự động gọi",
+                    tint = Color(0xFF171717)
+                )
+            }
         }
     ) { currentTab ->
         when (currentTab) {
             0 -> {
-                CallConfigTab(
-                    hasCallPermission = hasCallPermission,
-                    onRequestPermission = requestPermissionAction,
-                    hasOverlayPermission = hasOverlayPermission,
-                    onRequestOverlayPermission = requestOverlayPermissionAction,
-                    delaySeconds = delaySeconds,
-                    onDelayChange = viewModel::updateDelay,
-                    selectedSimSlot = selectedSimSlot,
-                    onSimSlotChange = viewModel::updateSimSlot,
-                    simConfigs = simConfigs,
-                    totalRecipientsCount = recipients.size,
-                    selectedRecipientsCount = stats.selectedCount,
-                    onNextToRecipients = { selectedTab = 1 },
-                    onImportExcel = {
-                        filePickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                    }
-                )
-            }
-            1 -> {
                 CallRecipientTab(
                     recipients = recipients,
                     stats = stats,
@@ -268,7 +247,7 @@ fun AutoCallScreen(
                     onStartCampaign = handleStartCampaign
                 )
             }
-            2 -> {
+            1 -> {
                 CallProgressTab(
                     progressState = progressState,
                     callLogs = callLogs,
@@ -294,7 +273,6 @@ fun AutoCallScreen(
             viewModel.confirmImport { result ->
                 result.onSuccess { count ->
                     Toast.makeText(context, "Nhập thành công $count khách hàng", Toast.LENGTH_SHORT).show()
-                    selectedTab = 1
                 }.onFailure { err ->
                     Toast.makeText(context, "Lỗi nhập Excel: ${err.message}", Toast.LENGTH_LONG).show()
                 }

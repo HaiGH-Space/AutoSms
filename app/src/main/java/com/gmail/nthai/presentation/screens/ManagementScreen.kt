@@ -1,6 +1,29 @@
 package com.gmail.nthai.presentation.screens
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.gmail.nthai.presentation.components.autocall.CallConfigTab
+import com.gmail.nthai.presentation.components.zalo.ZaloConfigTab
+import com.gmail.nthai.presentation.viewmodel.ZaloViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,7 +60,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,6 +89,8 @@ private enum class SettingsSection(
     SIM_LIMITS("Hạn mức SIM", "Quản lý giới hạn gửi cho 2 khe SIM", Icons.Outlined.SimCard),
     RULES_UPDATE("Quy tắc gửi", "Khoảng nghỉ, khung giờ hoạt động & cột SĐT", Icons.Outlined.Settings),
     BLACKLIST("Danh sách đen & Chặn số", "Quản lý các số điện thoại bị chặn", Icons.Outlined.Block),
+    ZALO_CONFIG("Cấu hình gửi Zalo", "Mẫu tin nhắn, thời gian nghỉ & quyền Trợ năng", Icons.AutoMirrored.Outlined.Chat),
+    CALL_CONFIG("Cấu hình tự động gọi", "Chọn SIM, thời gian nghỉ & quyền gọi điện", Icons.Outlined.Phone),
     APP_UPDATE("Cập nhật ứng dụng", "Kiểm tra phiên bản mới & cập nhật", Icons.Outlined.SystemUpdate),
     ABOUT_APP("Thông tin ứng dụng", "Phiên bản và thông tin về AutoSms", Icons.Outlined.Info)
 }
@@ -74,23 +98,42 @@ private enum class SettingsSection(
 @Composable
 fun ManagementScreen(
     initialTab: Int = -1,
+    initialSection: String? = null,
     onNavigateToAutoZalo: () -> Unit = {},
     onNavigateToAutoCall: () -> Unit = {},
+    onBack: () -> Unit = {},
     configViewModel: ConfigViewModel = hiltViewModel(),
-    updateViewModel: UpdateViewModel = hiltViewModel()
+    updateViewModel: UpdateViewModel = hiltViewModel(),
+    zaloViewModel: ZaloViewModel = hiltViewModel(),
+    autoCallViewModel: AutoCallViewModel = hiltViewModel()
 ) {
     var selectedSection by rememberSaveable {
         mutableStateOf(
-            if (initialTab in SettingsSection.entries.indices) {
-                SettingsSection.entries[initialTab]
-            } else {
-                null
-            }
+            SettingsSection.entries.firstOrNull { it.name == initialSection }
+                ?: if (initialTab in SettingsSection.entries.indices) {
+                    SettingsSection.entries[initialTab]
+                } else {
+                    null
+                }
         )
     }
 
-    BackHandler(enabled = selectedSection != null) {
-        selectedSection = null
+    LaunchedEffect(initialSection) {
+        selectedSection = SettingsSection.entries.firstOrNull { it.name == initialSection }
+    }
+
+    val handleBack = {
+        if (initialSection != null) {
+            onBack()
+        } else if (selectedSection != null) {
+            selectedSection = null
+        } else {
+            onBack()
+        }
+    }
+
+    BackHandler(enabled = initialSection != null || selectedSection != null) {
+        handleBack()
     }
 
     Scaffold(
@@ -99,7 +142,7 @@ fun ManagementScreen(
                 AutoSmsTopAppBar(
                     title = selectedSection!!.title,
                     navigationIcon = {
-                        IconButton(onClick = { selectedSection = null }) {
+                        IconButton(onClick = handleBack) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Quay lại",
@@ -107,6 +150,10 @@ fun ManagementScreen(
                             )
                         }
                     }
+                )
+            } else {
+                AutoSmsTopAppBar(
+                    title = "Cài đặt"
                 )
             }
         }
@@ -130,6 +177,14 @@ fun ManagementScreen(
                     showTopBar = false
                 )
                 SettingsSection.BLACKLIST -> BlacklistTab()
+                SettingsSection.ZALO_CONFIG -> ZaloConfigSection(
+                    viewModel = zaloViewModel,
+                    onNavigateToAutoZalo = onNavigateToAutoZalo
+                )
+                SettingsSection.CALL_CONFIG -> CallConfigSection(
+                    viewModel = autoCallViewModel,
+                    onNavigateToAutoCall = onNavigateToAutoCall
+                )
                 SettingsSection.APP_UPDATE -> AppUpdateTab(updateViewModel = updateViewModel)
                 SettingsSection.ABOUT_APP -> AboutAppTab(
                     versionName = updateViewModel.getCurrentVersionName(),
@@ -162,6 +217,14 @@ private fun SettingsMenuList(
                 SettingsSection.SIM_LIMITS,
                 SettingsSection.RULES_UPDATE,
                 SettingsSection.BLACKLIST
+            ),
+            onSelectSection = onSelectSection
+        )
+        SettingsGroup(
+            title = "Zalo & Tự động gọi",
+            items = listOf(
+                SettingsSection.ZALO_CONFIG,
+                SettingsSection.CALL_CONFIG
             ),
             onSelectSection = onSelectSection
         )
@@ -324,4 +387,194 @@ private fun AboutAppTab(
             )
         }
     }
+}
+
+@Composable
+private fun ZaloConfigSection(
+    viewModel: ZaloViewModel,
+    onNavigateToAutoZalo: () -> Unit
+) {
+    val context = LocalContext.current
+    val isAccessibilityEnabled by viewModel.isAccessibilityEnabled.collectAsState()
+    val templates by viewModel.templates.collectAsState()
+    val selectedTemplateId by viewModel.selectedTemplateId.collectAsState()
+    val templatePreview by viewModel.templatePreview.collectAsState()
+    val delayRange by viewModel.delayRange.collectAsState()
+    val autoAddFriend by viewModel.autoAddFriend.collectAsState()
+    val sendOnlyIfUnsent by viewModel.sendOnlyIfUnsent.collectAsState()
+    val isLowSpecDevice by viewModel.isLowSpecDevice.collectAsState()
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(Unit) {
+        viewModel.checkAccessibilityStatus(context)
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.checkAccessibilityStatus(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val openAccessibilitySettings = {
+        try {
+            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } catch (e: Exception) {
+            Toast.makeText(
+                context,
+                "Không thể mở Cài đặt Trợ năng: ${e.message}",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.prepareExcelImportWithUri(context, uri) { err ->
+                Toast.makeText(context, "Lỗi đọc tiêu đề Excel Zalo: ${err.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    ZaloConfigTab(
+        isAccessibilityEnabled = isAccessibilityEnabled,
+        templates = templates,
+        selectedTemplateId = selectedTemplateId,
+        onSelectTemplate = { viewModel.selectTemplate(it) },
+        templatePreview = templatePreview,
+        onRefreshPreview = { viewModel.generateZaloPreview() },
+        delayRange = delayRange,
+        onDelayRangeChange = { viewModel.delayRange.value = it },
+        autoAddFriend = autoAddFriend,
+        onAutoAddFriendChange = { viewModel.autoAddFriend.value = it },
+        sendOnlyIfUnsent = sendOnlyIfUnsent,
+        onSendOnlyIfUnsentChange = { viewModel.sendOnlyIfUnsent.value = it },
+        isLowSpecDevice = isLowSpecDevice,
+        onIsLowSpecDeviceChange = { viewModel.isLowSpecDevice.value = it },
+        onStartSending = {
+            if (!isAccessibilityEnabled) {
+                Toast.makeText(
+                    context,
+                    "Vui lòng cấp quyền Trợ năng Zalo trước khi bắt đầu gửi tin!",
+                    Toast.LENGTH_LONG
+                ).show()
+                openAccessibilitySettings()
+            } else {
+                viewModel.startCampaign()
+                Toast.makeText(
+                    context,
+                    "Đã khởi chạy chiến dịch gửi Zalo tự động!",
+                    Toast.LENGTH_SHORT
+                ).show()
+                onNavigateToAutoZalo()
+            }
+        },
+        onNextToRecipients = onNavigateToAutoZalo,
+        onImportExcel = {
+            filePickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        },
+        onOpenAccessibilitySettings = openAccessibilitySettings
+    )
+}
+
+@Composable
+private fun CallConfigSection(
+    viewModel: AutoCallViewModel,
+    onNavigateToAutoCall: () -> Unit
+) {
+    val context = LocalContext.current
+    val recipients by viewModel.recipients.collectAsState()
+    val stats by viewModel.stats.collectAsState()
+    val delaySeconds by viewModel.delaySeconds.collectAsState()
+    val simConfigs by viewModel.simConfigs.collectAsState()
+    val selectedSimSlot by viewModel.selectedSimSlot.collectAsState()
+
+    var hasCallPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    var hasOverlayPermission by remember {
+        mutableStateOf(Settings.canDrawOverlays(context))
+    }
+
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        hasCallPermission =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
+        hasOverlayPermission = Settings.canDrawOverlays(context)
+        onPauseOrDispose {}
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val callGranted = permissions[Manifest.permission.CALL_PHONE] ?: false
+        val stateGranted = permissions[Manifest.permission.READ_PHONE_STATE] ?: false
+        val logGranted = permissions[Manifest.permission.READ_CALL_LOG] ?: false
+        hasCallPermission = callGranted && stateGranted && logGranted
+    }
+
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            viewModel.prepareExcelImportWithUri(context, it) { err ->
+                Toast.makeText(context, "Lỗi đọc tiêu đề Excel: ${err.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    CallConfigTab(
+        hasCallPermission = hasCallPermission,
+        onRequestPermission = {
+            try {
+                permissionLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.CALL_PHONE,
+                        Manifest.permission.READ_PHONE_STATE,
+                        Manifest.permission.READ_CALL_LOG
+                    )
+                )
+            } catch (_: Exception) {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
+                }
+                context.startActivity(intent)
+            }
+        },
+        hasOverlayPermission = hasOverlayPermission,
+        onRequestOverlayPermission = {
+            try {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:${context.packageName}")
+                )
+                context.startActivity(intent)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        },
+        delaySeconds = delaySeconds,
+        onDelayChange = viewModel::updateDelay,
+        selectedSimSlot = selectedSimSlot,
+        onSimSlotChange = viewModel::updateSimSlot,
+        simConfigs = simConfigs,
+        totalRecipientsCount = recipients.size,
+        selectedRecipientsCount = stats.selectedCount,
+        onNextToRecipients = onNavigateToAutoCall,
+        onImportExcel = {
+            filePickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        }
+    )
 }

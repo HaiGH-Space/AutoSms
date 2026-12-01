@@ -56,22 +56,29 @@ fun AppNavHost() {
 
                         Screen.AutoZalo -> currentRoute == Screen.AutoZalo.route
                         Screen.AutoCall -> currentRoute == Screen.AutoCall.route
-                        Screen.Management -> currentRoute == Screen.Management.route
+                        Screen.Management -> currentRoute?.startsWith(Screen.Management.BASE_ROUTE) == true
                         else -> currentRoute == screen.route
                     }
-
-                    val targetRoute = screen.route
 
                     NavigationBarItem(
                         selected = isSelected,
                         onClick = {
-                            if (!isSelected) {
-                                navController.navigate(targetRoute) {
+                            if (screen == Screen.Management) {
+                                navController.navigate(Screen.Management.BASE_ROUTE) {
                                     popUpTo(navController.graph.findStartDestination().id) {
                                         saveState = true
                                     }
                                     launchSingleTop = true
-                                    restoreState = true
+                                }
+                            } else {
+                                if (!isSelected) {
+                                    navController.navigate(screen.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
                             }
                         },
@@ -122,25 +129,40 @@ fun AppNavHost() {
             composable(Screen.Progress.route) {
                 SendingProgressScreen()
             }
-            composable(Screen.Management.route) {
+            composable(
+                route = Screen.Management.route,
+                arguments = listOf(
+                    navArgument("section") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { entry ->
                 ManagementScreen(
+                    initialSection = entry.arguments?.getString("section"),
                     onNavigateToAutoZalo = { navController.navigate(Screen.AutoZalo.route) },
-                    onNavigateToAutoCall = { navController.navigate(Screen.AutoCall.route) }
+                    onNavigateToAutoCall = { navController.navigate(Screen.AutoCall.route) },
+                    onBack = { navController.popBackStack() }
                 )
             }
 
             composable(Screen.AutoSms.route) {
-                AutoSmsScreen()
+                AutoSmsScreen(
+                    onOpenSettings = { navController.navigate(Screen.Management.route("RULES_UPDATE")) }
+                )
             }
             composable(Screen.AutoZalo.route) {
                 ZaloScreen(
                     showTopBarBackIcon = false,
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    onOpenSettings = { navController.navigate(Screen.Management.route("ZALO_CONFIG")) }
                 )
             }
             composable(Screen.AutoCall.route) {
                 AutoCallScreen(
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    onOpenSettings = { navController.navigate(Screen.Management.route("CALL_CONFIG")) }
                 )
             }
             composable(Screen.Report.route) {

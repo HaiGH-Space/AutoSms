@@ -9,7 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +31,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.gmail.nthai.presentation.components.ExcelImportDialogs
 import com.gmail.nthai.presentation.components.common.CampaignTabItem
 import com.gmail.nthai.presentation.components.common.FeatureCampaignScaffold
-import com.gmail.nthai.presentation.components.zalo.ZaloConfigTab
 import com.gmail.nthai.presentation.components.zalo.ZaloProgressTab
 import com.gmail.nthai.presentation.components.zalo.ZaloRecipientTab
 import com.gmail.nthai.presentation.viewmodel.ZaloViewModel
@@ -41,6 +40,7 @@ fun ZaloScreen(
     initialTab: Int = 0,
     showTopBarBackIcon: Boolean = false,
     onBack: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
     viewModel: ZaloViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -103,7 +103,6 @@ fun ZaloScreen(
     }
 
     val tabs = listOf(
-        CampaignTabItem("Soạn tin & Cấu hình", Icons.Default.Tune),
         CampaignTabItem("Danh sách SĐT", Icons.Default.People),
         CampaignTabItem("Tiến độ gửi", Icons.AutoMirrored.Filled.Send)
     )
@@ -113,7 +112,16 @@ fun ZaloScreen(
         tabs = tabs,
         selectedTabIndex = selectedTab,
         onTabSelected = { selectedTab = it },
-        showTopBar = false,
+        showTopBar = true,
+        actions = {
+            IconButton(onClick = onOpenSettings) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = "Cài đặt Zalo",
+                    tint = Color(0xFF171717)
+                )
+            }
+        },
         navigationIcon = if (showTopBarBackIcon) {
             {
                 IconButton(onClick = onBack) {
@@ -127,49 +135,7 @@ fun ZaloScreen(
         } else null
     ) { currentTab ->
         when (currentTab) {
-            0 -> ZaloConfigTab(
-                isAccessibilityEnabled = isAccessibilityEnabled,
-                templates = templates,
-                selectedTemplateId = selectedTemplateId,
-                onSelectTemplate = { viewModel.selectTemplate(it) },
-                templatePreview = templatePreview,
-                onRefreshPreview = { viewModel.generateZaloPreview() },
-                delayRange = delayRange,
-                onDelayRangeChange = { viewModel.delayRange.value = it },
-                autoAddFriend = autoAddFriend,
-                onAutoAddFriendChange = { viewModel.autoAddFriend.value = it },
-                sendOnlyIfUnsent = sendOnlyIfUnsent,
-                onSendOnlyIfUnsentChange = { viewModel.sendOnlyIfUnsent.value = it },
-                isLowSpecDevice = isLowSpecDevice,
-                onIsLowSpecDeviceChange = { viewModel.isLowSpecDevice.value = it },
-                onStartSending = {
-                    if (!isAccessibilityEnabled) {
-                        Toast.makeText(
-                            context,
-                            "Vui lòng cấp quyền Trợ năng Zalo trước khi bắt đầu gửi tin!",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        openAccessibilitySettings()
-                    } else {
-                        viewModel.startCampaign()
-                        Toast.makeText(
-                            context,
-                            "Đã khởi chạy chiến dịch gửi Zalo tự động!",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        selectedTab = 2
-                    }
-                },
-                onNextToRecipients = {
-                    selectedTab = 1
-                },
-                onImportExcel = {
-                    filePickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                },
-                onOpenAccessibilitySettings = openAccessibilitySettings
-            )
-
-            1 -> ZaloRecipientTab(
+            0 -> ZaloRecipientTab(
                 isAccessibilityEnabled = isAccessibilityEnabled,
                 recipients = recipients,
                 blacklistedPhones = blacklistedPhones,
@@ -195,13 +161,13 @@ fun ZaloScreen(
                             "Đã khởi chạy chiến dịch gửi Zalo tự động!",
                             Toast.LENGTH_SHORT
                         ).show()
-                        selectedTab = 2
+                        selectedTab = 1
                     }
                 },
                 onOpenAccessibilitySettings = openAccessibilitySettings
             )
 
-            2 -> ZaloProgressTab(
+            1 -> ZaloProgressTab(
                 progressState = progressState,
                 logs = logs,
                 onPauseCampaign = { viewModel.pauseCampaign() },
@@ -222,7 +188,6 @@ fun ZaloScreen(
             viewModel.confirmImport { result ->
                 result.onSuccess { count ->
                     Toast.makeText(context, "Đã nhập thành công $count SĐT Zalo", Toast.LENGTH_SHORT).show()
-                    selectedTab = 1
                 }.onFailure { err ->
                     Toast.makeText(context, "Lỗi nhập Excel: ${err.message}", Toast.LENGTH_LONG).show()
                 }
