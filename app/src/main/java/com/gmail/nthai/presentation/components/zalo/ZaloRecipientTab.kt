@@ -20,6 +20,8 @@ fun ZaloRecipientTab(
     isAccessibilityEnabled: Boolean = false,
     recipients: List<ZaloRecipient> = emptyList(),
     blacklistedPhones: Set<String> = emptySet(),
+    onToggleSelection: (id: Long, currentSelection: Boolean) -> Unit = { _, _ -> },
+    onSelectAll: (Boolean) -> Unit = {},
     onAddRecipient: (name: String, phone: String) -> Unit = { _, _ -> },
     onDeleteRecipient: (id: Long) -> Unit = {},
     onAddToBlacklist: (phone: String) -> Unit = {},
@@ -63,15 +65,12 @@ fun ZaloRecipientTab(
             phone = recipient.phone,
             subtitle = if (recipient.isZaloFriend) "Đã kết bạn Zalo" else "Chưa kết bạn Zalo",
             status = recipient.status,
+            isSelected = recipient.isSelected,
             note = recipient.note
         )
     }
 
     GenericRecipientListContent(
-        totalTitle = "TỔNG SỐ SĐT ZALO",
-        totalCount = totalCount,
-        successTitle = "ĐÃ GỬI ZALO THÀNH CÔNG",
-        successCount = successCount,
         searchQuery = searchQuery,
         onSearchQueryChange = { searchQuery = it },
         searchPlaceholder = "Tìm tên, SĐT Zalo...",
@@ -80,6 +79,13 @@ fun ZaloRecipientTab(
         filterChips = filterChips,
         items = genericItems,
         blacklistedPhones = blacklistedPhones,
+        onToggleSelection = { id ->
+            val recipient = recipients.find { it.id == id }
+            if (recipient != null) {
+                onToggleSelection(id, recipient.isSelected)
+            }
+        },
+        onSelectAll = onSelectAll,
         onAddRecipient = onAddRecipient,
         onDeleteRecipient = onDeleteRecipient,
         onAddToBlacklist = onAddToBlacklist,

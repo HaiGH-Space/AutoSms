@@ -230,8 +230,11 @@ class AutoCallViewModel @Inject constructor(
         viewModelScope.launch {
             val allList = recipients.value
             val selected = allList.filter { it.isSelected }
-            val listToCall = selected.ifEmpty { allList }
-            val validList = listToCall.filter { it.phone.replace(Regex("[^0-9+]"), "").isNotBlank() }
+            val validList = selected.filter { it.phone.replace(Regex("[^0-9+]"), "").isNotBlank() }
+
+            if (validList.isEmpty()) {
+                return@launch
+            }
 
             val config = AutoCallConfig(
                 delaySeconds = _delaySeconds.value,

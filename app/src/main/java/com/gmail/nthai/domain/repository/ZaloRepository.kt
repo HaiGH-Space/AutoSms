@@ -15,6 +15,8 @@ interface ZaloRepository {
     suspend fun importRecipients(recipients: List<ZaloRecipient>, mode: ImportMode): Int
     suspend fun insertRecipient(recipient: ZaloRecipient): Long
     suspend fun updateRecipientStatus(id: Long, status: String, note: String)
+    suspend fun updateRecipientSelection(id: Long, isSelected: Boolean)
+    suspend fun updateAllRecipientSelection(isSelected: Boolean)
     suspend fun deleteRecipient(id: Long)
     suspend fun deleteAllRecipients()
     suspend fun resetAllRecipientStatus()

@@ -18,10 +18,6 @@ import com.gmail.nthai.presentation.components.customer.CustomerSelectionBar
 
 @Composable
 fun GenericRecipientListContent(
-    totalTitle: String = "TỔNG SỐ SĐT",
-    totalCount: Int,
-    successTitle: String = "ĐÃ THÀNH CÔNG",
-    successCount: Int,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     searchPlaceholder: String = "Tìm tên, SĐT...",
@@ -50,15 +46,7 @@ fun GenericRecipientListContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 1. Header Summary Card
-        CustomerHeaderSummary(
-            totalTitle = totalTitle,
-            totalCount = totalCount,
-            successTitle = successTitle,
-            successCount = successCount
-        )
-
-        // 2. Search Bar & Action Buttons
+        // 1. Search Bar & Action Buttons
         CustomerSearchBarWithActions(
             query = searchQuery,
             onQueryChange = onSearchQueryChange,

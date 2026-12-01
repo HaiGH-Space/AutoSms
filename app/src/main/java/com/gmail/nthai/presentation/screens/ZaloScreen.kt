@@ -139,6 +139,8 @@ fun ZaloScreen(
                 isAccessibilityEnabled = isAccessibilityEnabled,
                 recipients = recipients,
                 blacklistedPhones = blacklistedPhones,
+                onToggleSelection = viewModel::toggleRecipientSelection,
+                onSelectAll = viewModel::selectAllRecipients,
                 onAddRecipient = { name, phone -> viewModel.addRecipient(name, phone) },
                 onDeleteRecipient = { id -> viewModel.deleteRecipient(id) },
                 onAddToBlacklist = { phone -> viewModel.addToBlacklist(phone) },
@@ -147,7 +149,11 @@ fun ZaloScreen(
                     filePickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
                 },
                 onStartSending = {
-                    if (!isAccessibilityEnabled) {
+                    if (recipients.isEmpty()) {
+                        Toast.makeText(context, "Vui lòng thêm danh sách SĐT Zalo trước khi bắt đầu", Toast.LENGTH_SHORT).show()
+                    } else if (recipients.none { it.isSelected }) {
+                        Toast.makeText(context, "Vui lòng chọn ít nhất 1 SĐT Zalo để bắt đầu gửi", Toast.LENGTH_SHORT).show()
+                    } else if (!isAccessibilityEnabled) {
                         Toast.makeText(
                             context,
                             "Vui lòng cấp quyền Trợ năng Zalo trước khi bắt đầu gửi tin!",
@@ -155,13 +161,21 @@ fun ZaloScreen(
                         ).show()
                         openAccessibilitySettings()
                     } else {
-                        viewModel.startCampaign()
-                        Toast.makeText(
-                            context,
-                            "Đã khởi chạy chiến dịch gửi Zalo tự động!",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        selectedTab = 1
+                        val started = viewModel.startCampaign()
+                        if (started) {
+                            Toast.makeText(
+                                context,
+                                "Đã khởi chạy chiến dịch gửi Zalo tự động!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            selectedTab = 1
+                        } else {
+                            Toast.makeText(
+                                context,
+                                "Vui lòng chọn ít nhất 1 SĐT Zalo (chờ gửi) để bắt đầu gửi",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     }
                 },
                 onOpenAccessibilitySettings = openAccessibilitySettings

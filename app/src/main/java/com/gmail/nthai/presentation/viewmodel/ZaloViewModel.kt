@@ -8,6 +8,7 @@ import com.gmail.nthai.data.local.dao.ZaloRecipientStatsEntity
 import com.gmail.nthai.data.local.mapper.toEntity
 import com.gmail.nthai.domain.model.ImportMode
 import com.gmail.nthai.domain.model.LogRecord
+import com.gmail.nthai.domain.model.LogStatus
 import com.gmail.nthai.domain.model.PendingImportState
 import com.gmail.nthai.domain.model.SmsTemplate
 import com.gmail.nthai.domain.model.ZaloRecipient
@@ -183,6 +184,18 @@ class ZaloViewModel @Inject constructor(
         _isAccessibilityEnabled.value = enabled
     }
 
+    fun toggleRecipientSelection(id: Long, currentSelection: Boolean) {
+        viewModelScope.launch {
+            zaloRepository.updateRecipientSelection(id, !currentSelection)
+        }
+    }
+
+    fun selectAllRecipients(selectAll: Boolean) {
+        viewModelScope.launch {
+            zaloRepository.updateAllRecipientSelection(selectAll)
+        }
+    }
+
     fun addRecipient(name: String, phone: String) {
         if (phone.isBlank()) return
         viewModelScope.launch {
@@ -328,6 +341,10 @@ class ZaloViewModel @Inject constructor(
 
     fun startCampaign(): Boolean {
         if (!_isAccessibilityEnabled.value) {
+            return false
+        }
+        val selected = recipients.value.filter { it.isSelected && it.status == LogStatus.PENDING }
+        if (selected.isEmpty()) {
             return false
         }
         val currentTemplate = selectedTemplate.value

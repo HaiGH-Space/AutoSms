@@ -152,6 +152,8 @@ fun AutoCallScreen(
     val handleStartCampaign = {
         if (recipients.isEmpty()) {
             Toast.makeText(context, "Vui lòng thêm danh bạ gọi trước khi bắt đầu", Toast.LENGTH_SHORT).show()
+        } else if (recipients.none { it.isSelected }) {
+            Toast.makeText(context, "Vui lòng chọn ít nhất 1 số điện thoại để bắt đầu gọi", Toast.LENGTH_SHORT).show()
         } else if (hasCallPermission) {
             viewModel.startCampaign()
             Toast.makeText(context, "Đã khởi chạy chiến dịch gọi tự động!", Toast.LENGTH_SHORT).show()

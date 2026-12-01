@@ -153,6 +153,7 @@ fun com.gmail.nthai.data.local.entity.ZaloRecipientEntity.toDomain(): com.gmail.
         } catch (_: Exception) {
             LogStatus.PENDING
         },
+        isSelected = isSelected,
         note = note,
         lastSentTime = lastSentTime,
         customFieldsJson = customFieldsJson
@@ -165,6 +166,7 @@ fun com.gmail.nthai.domain.model.ZaloRecipient.toEntity(): com.gmail.nthai.data.
         phone = phone,
         isZaloFriend = isZaloFriend,
         status = status.name,
+        isSelected = isSelected,
         note = note,
         lastSentTime = lastSentTime,
         customFieldsJson = customFieldsJson

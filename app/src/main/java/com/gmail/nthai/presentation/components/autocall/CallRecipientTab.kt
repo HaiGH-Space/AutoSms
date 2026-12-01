@@ -65,10 +65,6 @@ fun CallRecipientTab(
     }
 
     GenericRecipientListContent(
-        totalTitle = "TỔNG SỐ SĐT GỌI",
-        totalCount = stats.totalCount,
-        successTitle = "ĐÃ GỌI THÀNH CÔNG",
-        successCount = stats.calledCount,
         searchQuery = searchQuery,
         onSearchQueryChange = onSearchQueryChange,
         searchPlaceholder = "Tìm tên, SĐT...",

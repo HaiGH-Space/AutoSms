@@ -188,6 +188,13 @@ object DatabaseModule {
         }
     }
 
+    internal val MIGRATION_16_17 = object : Migration(16, 17) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE zalo_recipients ADD COLUMN isSelected INTEGER NOT NULL DEFAULT 1")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_zalo_recipients_isSelected` ON `zalo_recipients` (`isSelected`)")
+        }
+    }
+
     val ALL_MIGRATIONS = arrayOf(
         MIGRATION_1_2,
         MIGRATION_4_5,
@@ -201,7 +208,8 @@ object DatabaseModule {
         MIGRATION_12_13,
         MIGRATION_13_14,
         MIGRATION_14_15,
-        MIGRATION_15_16
+        MIGRATION_15_16,
+        MIGRATION_16_17
     )
 
     @Provides

@@ -68,7 +68,7 @@ interface CallRecipientDao {
         lastCallTime: Long
     )
 
-    @Query("UPDATE call_recipients SET status = 'PENDING'")
+    @Query("UPDATE call_recipients SET status = 'PENDING', note = 'Chờ gọi', callDurationSeconds = 0")
     suspend fun resetAllRecipientStatus()
 
     @Delete

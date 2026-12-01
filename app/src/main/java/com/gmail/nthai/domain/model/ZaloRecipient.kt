@@ -11,6 +11,7 @@ data class ZaloRecipient(
     val phone: String,
     val isZaloFriend: Boolean = false,
     val status: LogStatus = LogStatus.PENDING,
+    val isSelected: Boolean = true,
     val note: String = "",
     val lastSentTime: Long = 0,
     val customFieldsJson: String = "{}"

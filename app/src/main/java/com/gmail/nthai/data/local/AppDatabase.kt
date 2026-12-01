@@ -36,7 +36,7 @@ import com.gmail.nthai.data.local.entity.CallRecipientEntity
         CallLogEntity::class,
         CallRecipientEntity::class
     ],
-    version = 16,
+    version = 17,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
