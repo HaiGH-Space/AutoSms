@@ -64,29 +64,12 @@ class ZaloAccessibilityService : AccessibilityService() {
 
         // If auto-send is active, attempt to execute pending send actions
         if (isPendingActionActive) {
-            // First check if Zalo opened a WebView (indicating web error page / profile not found / invalid number)
-            if (handleWebViewError(rootNode)) {
-                return
-            }
-            // Then check if Zalo is showing user/page not found error screen via text
+            // Check if Zalo is showing user/page not found error screen via text
             if (handleNotFoundScreen(rootNode)) {
                 return
             }
             handleAutoSendFlow(rootNode)
         }
-    }
-
-    private fun handleWebViewError(rootNode: AccessibilityNodeInfo): Boolean {
-        val webViews = mutableListOf<AccessibilityNodeInfo>()
-        findNodesByClassName(rootNode, "android.webkit.WebView", webViews)
-        if (webViews.isNotEmpty()) {
-            Log.w(TAG, "Detected Zalo WebView error/web page screen (invalid number)")
-            isPendingActionActive = false
-            currentPendingMessage = null
-            _sendEvents.tryEmit(SendResult.NotFound(reason = "Số điện thoại chưa đăng ký Zalo hoặc không hợp lệ (WebView)"))
-            return true
-        }
-        return false
     }
 
     private fun handleNotFoundScreen(rootNode: AccessibilityNodeInfo): Boolean {
