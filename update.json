@@ -14,11 +14,11 @@
         "forceUpdate": false
     },
     "prerelease": {
-        "versionCode": 2125,
-        "versionName": "0.2.1-beta.6",
+        "versionCode": 2126,
+        "versionName": "0.2.1-beta.7",
         "releaseType": "beta",
-        "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/download/v0.2.1-beta.6/AutoSms-v0.2.1-beta.6.apk",
-        "releaseNotes": "[B\u1ea2N TH\u1eec NGHI\u1ec6M 0.2.1]\n- B\u1ed5 sung t\u00ednh n\u0103ng T\u1ef1 \u0111\u1ed9ng g\u1ecdi tho\u1ea1i (Auto Call) v\u00e0 t\u1ef1 \u0111\u1ed9ng theo d\u00f5i th\u1eddi l\u01b0\u1ee3ng cu\u1ed9c g\u1ecdi; kh\u1edfi ch\u1ea1y chi\u1ebfn d\u1ecbch m\u01b0\u1ee3t m\u00e0 ngay khi \u0111\u01b0\u1ee3c c\u1ea5p quy\u1ec1n.\n- T\u00edch h\u1ee3p t\u00ednh n\u0103ng Qu\u1ea3n l\u00fd danh s\u00e1ch \u0111en gi\u00fap t\u1ef1 \u0111\u1ed9ng ch\u1eb7n s\u1ed1 li\u00ean l\u1ea1c kh\u00f4ng mong mu\u1ed1n tr\u00ean SMS, Cu\u1ed9c g\u1ecdi v\u00e0 Zalo.\n- H\u1ed7 tr\u1ee3 ch\u1ecdn c\u1ed9t tr\u1ef1c quan khi nh\u1eadp danh s\u00e1ch t\u1eeb file Excel v\u00e0 hi\u1ec3n th\u1ecb b\u1ea3ng n\u1ed5i t\u00ean ng\u01b0\u1eddi g\u1ecdi ti\u1ec7n l\u1ee3i.\n- T\u1ed1i \u01b0u h\u00f3a hi\u1ec7u n\u0103ng qu\u1ea3n l\u00fd danh s\u00e1ch kh\u00e1ch h\u00e0ng, t\u0103ng t\u1ed1c \u0111\u1ed9 x\u1eed l\u00fd v\u00e0 c\u1ea3i thi\u1ec7n tr\u1ea3i nghi\u1ec7m giao di\u1ec7n \u0111i\u1ec1u h\u01b0\u1edbng m\u01b0\u1ee3t m\u00e0 h\u01a1n.",
+        "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/download/v0.2.1-beta.7/AutoSms-v0.2.1-beta.7.apk",
+        "releaseNotes": "- B\u1ed5 sung t\u00ednh n\u0103ng G\u1ecdi tho\u1ea1i t\u1ef1 \u0111\u1ed9ng (Auto Call) v\u1edbi c\u1eeda s\u1ed5 n\u1ed5i hi\u1ec3n th\u1ecb \u0111\u1ea7y \u0111\u1ee7 t\u00ean ng\u01b0\u1eddi g\u1ecdi, theo d\u00f5i th\u1eddi l\u01b0\u1ee3ng cu\u1ed9c g\u1ecdi v\u00e0 t\u1ef1 \u0111\u1ed9ng kh\u1edfi ch\u1ea1y chi\u1ebfn d\u1ecbch m\u01b0\u1ee3t m\u00e0 sau khi c\u1ea5p quy\u1ec1n.\n- T\u00edch h\u1ee3p t\u00ednh n\u0103ng Qu\u1ea3n l\u00fd danh s\u00e1ch \u0111en gi\u00fap t\u1ef1 \u0111\u1ed9ng l\u1ecdc v\u00e0 ch\u1eb7n s\u1ed1 \u0111i\u1ec7n tho\u1ea1i kh\u00f4ng mong mu\u1ed1n tr\u00ean SMS, Cu\u1ed9c g\u1ecdi v\u00e0 Zalo.\n- N\u00e2ng c\u1ea5p Zalo: B\u1ed5 sung checkbox ch\u1ecdn/b\u1ecf ch\u1ecdn linh ho\u1ea1t t\u1eebng ng\u01b0\u1eddi nh\u1eadn trong danh s\u00e1ch chi\u1ebfn d\u1ecbch.\n- H\u1ed7 tr\u1ee3 ch\u1ecdn c\u1ed9t d\u1eef li\u1ec7u linh ho\u1ea1t khi nh\u1eadp danh s\u00e1ch kh\u00e1ch h\u00e0ng t\u1eeb file Excel.\n- C\u1ea3i ti\u1ebfn giao di\u1ec7n & \u0111i\u1ec1u h\u01b0\u1edbng: T\u00e1i c\u1ea5u tr\u00fac m\u00e0n h\u00ecnh Qu\u1ea3n l\u00fd (di chuy\u1ec3n C\u1ea5u h\u00ecnh Zalo & G\u1ecdi tho\u1ea1i sang tab Qu\u1ea3n l\u00fd) l\u00e0m g\u1ecdn giao di\u1ec7n ch\u00ednh, k\u1ebft h\u1ee3p t\u1ed1i \u01b0u hi\u1ec7u n\u0103ng danh s\u00e1ch kh\u00e1ch h\u00e0ng.",
         "forceUpdate": false
     }
 }
