@@ -9,7 +9,8 @@ import androidx.room.PrimaryKey
     tableName = "zalo_recipients",
     indices = [
         Index(value = ["status"]),
-        Index(value = ["phone"])
+        Index(value = ["phone"]),
+        Index(value = ["isSelected"])
     ]
 )
 data class ZaloRecipientEntity(
@@ -20,6 +21,8 @@ data class ZaloRecipientEntity(
     val isZaloFriend: Boolean = false,
     @ColumnInfo(defaultValue = "'PENDING'")
     val status: String = "PENDING", // PENDING, SENT_SUCCESS, FAILED
+    @ColumnInfo(defaultValue = "1")
+    val isSelected: Boolean = true,
     @ColumnInfo(defaultValue = "''")
     val note: String = "",
     @ColumnInfo(defaultValue = "0")

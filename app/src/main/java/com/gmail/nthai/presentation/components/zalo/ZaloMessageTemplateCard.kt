@@ -1,31 +1,28 @@
 package com.gmail.nthai.presentation.components.zalo
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,39 +38,50 @@ import androidx.compose.ui.unit.dp
 import com.gmail.nthai.domain.model.SmsTemplate
 import com.gmail.nthai.presentation.components.common.AutoSmsCardContainer
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ZaloMessageTemplateCard(
     templates: List<SmsTemplate>,
     selectedTemplateId: Long?,
     onSelectTemplate: (SmsTemplate) -> Unit,
-    messageContent: String,
-    onMessageContentChange: (String) -> Unit,
+    templatePreview: String = "",
+    onRefreshPreview: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val selectedTemplate = templates.find { it.id == selectedTemplateId }
+        ?: templates.firstOrNull { it.isSelected }
+        ?: templates.firstOrNull()
+
     AutoSmsCardContainer(
         modifier = modifier,
-        title = "Nội dung tin nhắn Zalo",
+        title = "Mẫu tin nhắn Zalo",
         titleAction = {
-            Text(
-                text = "Hỗ trợ Spintax {A|B}",
-                style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFF888888),
-                fontWeight = FontWeight.Bold
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.EditNote,
+                    contentDescription = null,
+                    tint = Color(0xFF0070F3)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Cài đặt -> Mẫu tin nhắn",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFF0070F3),
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     ) {
+        Text(
+            text = "Chọn mẫu tin nhắn Zalo cần gửi:",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = Color(0xFF171717)
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+
         if (templates.isNotEmpty()) {
             var isDropdownExpanded by remember { mutableStateOf(false) }
-            val selectedTemplate = templates.find { it.id == selectedTemplateId }
-
-            Text(
-                text = "Chọn mẫu tin từ mục Quản lý:",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF171717)
-            )
-            Spacer(modifier = Modifier.height(4.dp))
 
             ExposedDropdownMenuBox(
                 expanded = isDropdownExpanded,
@@ -81,7 +89,7 @@ fun ZaloMessageTemplateCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 OutlinedTextField(
-                    value = selectedTemplate?.title ?: "Chọn mẫu tin nhắn...",
+                    value = selectedTemplate?.title ?: "Chọn mẫu tin nhắn Zalo...",
                     onValueChange = {},
                     readOnly = true,
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isDropdownExpanded) },
@@ -91,7 +99,7 @@ fun ZaloMessageTemplateCard(
                         focusedContainerColor = Color(0xFFFFFFFF),
                         unfocusedContainerColor = Color(0xFFFFFFFF)
                     ),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(9999.dp),
                     modifier = Modifier
                         .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth()
@@ -108,16 +116,16 @@ fun ZaloMessageTemplateCard(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
                                             text = templateItem.title,
-                                            fontWeight = FontWeight.Bold,
+                                            fontWeight = FontWeight.SemiBold,
                                             color = Color(0xFF171717)
                                         )
                                         if (templateItem.isSelected) {
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Text(
-                                                text = "(Mặc định SMS)",
+                                                text = "(Mặc định)",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = Color(0xFF0070F3),
-                                                fontWeight = FontWeight.Bold
+                                                fontWeight = FontWeight.SemiBold
                                             )
                                         }
                                     }
@@ -140,72 +148,36 @@ fun ZaloMessageTemplateCard(
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
+        } else {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFFF5F5F5),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = "Chưa có mẫu tin Zalo. Vui lòng vào Cài đặt -> Mẫu tin nhắn -> Tab Zalo để tạo mới.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color(0xFF666666),
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
         }
 
-        OutlinedTextField(
-            value = messageContent,
-            onValueChange = onMessageContentChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(130.dp),
-            placeholder = { Text("Nhập nội dung tin nhắn Zalo...") },
-            shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF171717),
-                unfocusedBorderColor = Color(0xFFEBEBEB),
-                focusedContainerColor = Color(0xFFFFFFFF),
-                unfocusedContainerColor = Color(0xFFFFFFFF)
-            )
-        )
+        Spacer(modifier = Modifier.height(12.dp))
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "Chèn nhanh biến cá nhân hóa:",
-            style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFF888888)
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+        AutoSmsCardContainer(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            title = "Xem thử nội dung gửi:",
+            titleAction = {
+                IconButton(onClick = onRefreshPreview) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Thử lại ngẫu nhiên")
+                }
+            }
         ) {
-            AssistChip(
-                onClick = { onMessageContentChange(messageContent + " {ten_khach}") },
-                label = { Text("{ten_khach}", color = Color(0xFF171717)) },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = Color(0xFF171717)
-                    )
-                },
-                border = BorderStroke(1.dp, Color(0xFFEBEBEB)),
-                colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFFFFFFFF))
-            )
-            AssistChip(
-                onClick = { onMessageContentChange(messageContent + " {sdt}") },
-                label = { Text("{sdt}", color = Color(0xFF171717)) },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = Color(0xFF171717)
-                    )
-                },
-                border = BorderStroke(1.dp, Color(0xFFEBEBEB)),
-                colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFFFFFFFF))
-            )
-            AssistChip(
-                onClick = { onMessageContentChange(messageContent + " {Xin chào|Chào anh/chị}") },
-                label = { Text("Spintax {A|B}", color = Color(0xFF171717)) },
-                border = BorderStroke(1.dp, Color(0xFFEBEBEB)),
-                colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFFF5F5F5))
+            Text(
+                text = templatePreview.ifBlank { "(Chưa có nội dung mẫu tin để xem thử)" },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }

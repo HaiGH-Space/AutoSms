@@ -7,8 +7,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,7 +30,8 @@ fun CustomerSelectionBar(
     selectedCount: Int,
     totalCount: Int,
     onSelectAllChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onImportClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -54,20 +59,35 @@ fun CustomerSelectionBar(
             )
         }
 
-        Surface(
-            shape = RoundedCornerShape(9999.dp),
-            color = Color(0xFFFFFFFF),
-            border = BorderStroke(1.dp, Color(0xFFEBEBEB))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
-                text = "Đã chọn: $selectedCount / $totalCount",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold
-                ),
-                color = Color(0xFF171717),
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-            )
+            Surface(
+                shape = RoundedCornerShape(9999.dp),
+                color = Color(0xFFFFFFFF),
+                border = BorderStroke(1.dp, Color(0xFFEBEBEB))
+            ) {
+                Text(
+                    text = "Đã chọn: $selectedCount / $totalCount",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = Color(0xFF171717),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                )
+            }
+
+            if (onImportClick != null) {
+                IconButton(onClick = onImportClick) {
+                    Icon(
+                        imageVector = Icons.Default.FileUpload,
+                        contentDescription = "Nhập Excel",
+                        tint = Color(0xFF171717)
+                    )
+                }
+            }
         }
     }
 }

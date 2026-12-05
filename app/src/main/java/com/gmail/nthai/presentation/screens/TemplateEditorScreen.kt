@@ -1,6 +1,8 @@
 package com.gmail.nthai.presentation.screens
 
 import android.widget.Toast
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,7 +26,6 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -34,11 +35,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import com.gmail.nthai.presentation.components.common.AutoSmsCardContainer
-import com.gmail.nthai.presentation.components.common.AutoSmsTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +54,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gmail.nthai.presentation.components.common.AutoSmsCardContainer
+import com.gmail.nthai.presentation.components.common.AutoSmsTopAppBar
 import com.gmail.nthai.presentation.viewmodel.TemplateViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -63,7 +65,8 @@ fun TemplateEditorScreen(
     showTopBar: Boolean = true
 ) {
     val context = LocalContext.current
-    val allTemplates by viewModel.allTemplates.collectAsStateWithLifecycle()
+    val selectedType by viewModel.selectedType.collectAsStateWithLifecycle()
+    val filteredTemplates by viewModel.filteredTemplates.collectAsStateWithLifecycle()
     val template by viewModel.template.collectAsStateWithLifecycle()
     val previewText by viewModel.preview.collectAsStateWithLifecycle()
     val availableFields by viewModel.availableFields.collectAsStateWithLifecycle()
@@ -116,6 +119,23 @@ fun TemplateEditorScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // 0. Tab Channel Selector (SMS vs ZALO)
+            TabRow(
+                selectedTabIndex = if (selectedType == "ZALO") 1 else 0,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Tab(
+                    selected = selectedType == "SMS",
+                    onClick = { viewModel.selectTemplateType("SMS") },
+                    text = { Text("Tin nhắn SMS", fontWeight = FontWeight.Bold) }
+                )
+                Tab(
+                    selected = selectedType == "ZALO",
+                    onClick = { viewModel.selectTemplateType("ZALO") },
+                    text = { Text("Tin nhắn Zalo", fontWeight = FontWeight.Bold) }
+                )
+            }
+
             // 1. Template Chips Selection Row
             Row(
                 modifier = Modifier
@@ -133,7 +153,7 @@ fun TemplateEditorScreen(
                     label = { Text("+ Tạo mới") }
                 )
 
-                allTemplates.forEach { item ->
+                filteredTemplates.forEach { item ->
                     val isCurrentSelected = item.id == template.id
                     FilterChip(
                         selected = isCurrentSelected,
@@ -148,7 +168,7 @@ fun TemplateEditorScreen(
                             {
                                 Icon(
                                     Icons.Default.CheckCircle,
-                                    contentDescription = "Đang chọn gửi SMS",
+                                    contentDescription = "Đang chọn",
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -162,6 +182,7 @@ fun TemplateEditorScreen(
             }
 
             // 2. Status & Quick Actions Bar
+            val channelLabel = if (selectedType == "ZALO") "gửi Zalo" else "gửi SMS"
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -173,7 +194,7 @@ fun TemplateEditorScreen(
                         shape = MaterialTheme.shapes.extraSmall
                     ) {
                         Text(
-                            text = "✓ Đang dùng để gửi SMS",
+                            text = "✓ Đang dùng để $channelLabel",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -186,7 +207,7 @@ fun TemplateEditorScreen(
                             viewModel.setSelectedTemplate(template.id) {
                                 Toast.makeText(
                                     context,
-                                    "Đã chọn làm mẫu gửi SMS!",
+                                    "Đã chọn làm mẫu $channelLabel!",
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -194,7 +215,7 @@ fun TemplateEditorScreen(
                     ) {
                         Icon(Icons.Default.CheckCircle, contentDescription = null)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Dùng mẫu này gửi SMS", style = MaterialTheme.typography.labelLarge)
+                        Text("Dùng mẫu này $channelLabel", style = MaterialTheme.typography.labelLarge)
                     }
                 } else {
                     Text(
@@ -232,7 +253,7 @@ fun TemplateEditorScreen(
             OutlinedTextField(
                 value = template.title,
                 onValueChange = { viewModel.updateTitle(it) },
-                label = { Text("Tên mẫu tin") },
+                label = { Text("Tên mẫu tin (${if (selectedType == "ZALO") "Zalo" else "SMS"})") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -243,7 +264,7 @@ fun TemplateEditorScreen(
                     contentFieldValue = it
                     viewModel.updateContent(it.text)
                 },
-                label = { Text("Nội dung tin nhắn") },
+                label = { Text("Nội dung tin nhắn ${if (selectedType == "ZALO") "Zalo" else "SMS"}") },
                 supportingText = {
                     Text("Cú pháp {Từ 1|Từ 2} để tráo từ ngẫu nhiên (Spintax)")
                 },
@@ -253,14 +274,14 @@ fun TemplateEditorScreen(
                 placeholder = { Text("Kính gửi {Tên}, vui lòng thanh toán hợp đồng {Mã HD}...") }
             )
 
-            // 4. Excel Variables Chips
-            if (availableFields.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "Chèn nhanh biến Excel:",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold
-                    )
+            // 4. Variables Chips
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "Chèn nhanh biến từ Excel (${if (selectedType == "ZALO") "Zalo" else "SMS"}):",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                if (availableFields.isNotEmpty()) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -285,6 +306,19 @@ fun TemplateEditorScreen(
                                 label = { Text(variable) }
                             )
                         }
+                    }
+                } else {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = Color(0xFFF5F5F5),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = "Chưa có biến từ file Excel. Vui lòng import file Excel vào danh sách (${if (selectedType == "ZALO") "Zalo" else "SMS"}) để hiển thị các cột dữ liệu chèn nhanh.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF666666),
+                            modifier = Modifier.padding(10.dp)
+                        )
                     }
                 }
             }

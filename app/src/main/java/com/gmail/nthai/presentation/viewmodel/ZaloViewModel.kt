@@ -8,12 +8,16 @@ import com.gmail.nthai.data.local.dao.ZaloRecipientStatsEntity
 import com.gmail.nthai.data.local.mapper.toEntity
 import com.gmail.nthai.domain.model.ImportMode
 import com.gmail.nthai.domain.model.LogRecord
+import com.gmail.nthai.domain.model.LogStatus
 import com.gmail.nthai.domain.model.PendingImportState
 import com.gmail.nthai.domain.model.SmsTemplate
 import com.gmail.nthai.domain.model.ZaloRecipient
+import com.gmail.nthai.domain.repository.BlacklistRepository
 import com.gmail.nthai.domain.repository.TemplateRepository
 import com.gmail.nthai.domain.repository.ZaloRepository
 import com.gmail.nthai.domain.usecase.ImportCustomerExcelUseCase
+import com.gmail.nthai.domain.usecase.ParseSpintaxUseCase
+import com.gmail.nthai.domain.model.Customer
 import com.gmail.nthai.service.ZaloAccessibilityService
 import com.gmail.nthai.service.ZaloSendingEngine
 import com.gmail.nthai.service.ZaloSendingProgressState
@@ -23,6 +27,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -34,10 +40,31 @@ class ZaloViewModel @Inject constructor(
     private val zaloRepository: ZaloRepository,
     private val zaloSendingEngine: ZaloSendingEngine,
     private val templateRepository: TemplateRepository,
-    private val importCustomerExcelUseCase: ImportCustomerExcelUseCase
+    private val blacklistRepository: BlacklistRepository,
+    private val importCustomerExcelUseCase: ImportCustomerExcelUseCase,
+    private val parseSpintaxUseCase: ParseSpintaxUseCase
 ) : ViewModel() {
 
+    val blacklistedPhones: StateFlow<Set<String>> = blacklistRepository.getBlacklistedPhonesFlow()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptySet()
+        )
+
     val recipients: StateFlow<List<ZaloRecipient>> = zaloRepository.observeRecipients()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    val availableFields: StateFlow<List<String>> = recipients
+        .map { list ->
+            list.flatMap { it.customFields.keys }
+                .distinct()
+                .filter { it.isNotBlank() }
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -60,19 +87,63 @@ class ZaloViewModel @Inject constructor(
 
     val progressState: StateFlow<ZaloSendingProgressState> = zaloSendingEngine.progressState
 
-    val templates: StateFlow<List<SmsTemplate>> = templateRepository.getAllTemplates()
+    val templates: StateFlow<List<SmsTemplate>> = templateRepository.getTemplatesByType("ZALO")
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
+    val selectedTemplate: StateFlow<SmsTemplate?> = templateRepository.getSelectedTemplateByType("ZALO")
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null
+        )
+
     val selectedTemplateId = MutableStateFlow<Long?>(null)
 
-    // Config state
-    val messageContent = MutableStateFlow(
-        "{Xin chào|Chào} {ten_khach}, bên em đang có chương trình ưu đãi tri ân khách hàng. Vui lòng nhắn tin lại để nhận mã giảm giá nhé!"
+    private val _spintaxSeed = MutableStateFlow(0)
+
+    val templatePreview: StateFlow<String> = combine(
+        selectedTemplate,
+        templates,
+        recipients,
+        _spintaxSeed
+    ) { selTmpl, tmplList, recList, _ ->
+        val tmpl = selTmpl ?: tmplList.firstOrNull { it.isSelected } ?: tmplList.firstOrNull()
+        val content = tmpl?.content.orEmpty()
+        if (content.isBlank()) return@combine ""
+
+        val sampleRecipient = recList.firstOrNull()
+        val sampleCustomer = if (sampleRecipient != null) {
+            Customer(
+                id = sampleRecipient.id,
+                phone = sampleRecipient.phone,
+                customFields = sampleRecipient.customFields
+            )
+        } else {
+            Customer(
+                phone = "0912345678",
+                customFields = mapOf(
+                    "tên" to "Nguyễn Văn A",
+                    "ten_khach" to "Nguyễn Văn A",
+                    "sdt" to "0912345678"
+                )
+            )
+        }
+        parseSpintaxUseCase(content, sampleCustomer, kotlin.random.Random.Default)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = ""
     )
+
+    fun generateZaloPreview() {
+        _spintaxSeed.value++
+    }
+
+    // Config state
     val delayRange = MutableStateFlow(20f..30f)
     val autoAddFriend = MutableStateFlow(false)
     val sendOnlyIfUnsent = MutableStateFlow(false)
@@ -96,9 +167,6 @@ class ZaloViewModel @Inject constructor(
                 if (list.isNotEmpty() && selectedTemplateId.value == null) {
                     val defaultSelected = list.firstOrNull { it.isSelected } ?: list.first()
                     selectedTemplateId.value = defaultSelected.id
-                    if (messageContent.value.isBlank() || messageContent.value.startsWith("{Xin chào|Chào} {ten_khach}")) {
-                        messageContent.value = defaultSelected.content
-                    }
                 }
             }
         }
@@ -106,7 +174,9 @@ class ZaloViewModel @Inject constructor(
 
     fun selectTemplate(template: SmsTemplate) {
         selectedTemplateId.value = template.id
-        messageContent.value = template.content
+        viewModelScope.launch {
+            templateRepository.setSelectedTemplateForType(template.id, "ZALO")
+        }
     }
 
     fun checkAccessibilityStatus(context: Context) {
@@ -114,12 +184,28 @@ class ZaloViewModel @Inject constructor(
         _isAccessibilityEnabled.value = enabled
     }
 
+    fun toggleRecipientSelection(id: Long, currentSelection: Boolean) {
+        viewModelScope.launch {
+            zaloRepository.updateRecipientSelection(id, !currentSelection)
+        }
+    }
+
+    fun selectAllRecipients(selectAll: Boolean) {
+        viewModelScope.launch {
+            zaloRepository.updateAllRecipientSelection(selectAll)
+        }
+    }
+
     fun addRecipient(name: String, phone: String) {
         if (phone.isBlank()) return
         viewModelScope.launch {
+            val recipientName = name.ifBlank { "Khách hàng Mới" }
             val recipient = ZaloRecipient(
-                name = name.ifBlank { "Khách hàng Mới" },
-                phone = phone.trim()
+                name = recipientName,
+                phone = phone.trim(),
+                customFieldsJson = org.json.JSONObject().apply {
+                    put("tên", recipientName)
+                }.toString()
             )
             zaloRepository.insertRecipient(recipient)
         }
@@ -128,6 +214,12 @@ class ZaloViewModel @Inject constructor(
     fun deleteRecipient(id: Long) {
         viewModelScope.launch {
             zaloRepository.deleteRecipient(id)
+        }
+    }
+
+    fun addToBlacklist(phone: String, reason: String = "Thêm từ danh sách Zalo") {
+        viewModelScope.launch {
+            blacklistRepository.addToBlacklist(phone, reason)
         }
     }
 
@@ -251,10 +343,21 @@ class ZaloViewModel @Inject constructor(
         if (!_isAccessibilityEnabled.value) {
             return false
         }
+        val selected = recipients.value.filter { it.isSelected && it.status == LogStatus.PENDING }
+        if (selected.isEmpty()) {
+            return false
+        }
+        val currentTemplate = selectedTemplate.value
+            ?: templates.value.firstOrNull { it.id == selectedTemplateId.value }
+            ?: templates.value.firstOrNull()
+
+        val templateContent = currentTemplate?.content
+            ?: "{Xin chào|Chào} {ten_khach}, bên em đang có chương trình ưu đãi tri ân khách hàng. Vui lòng nhắn tin lại để nhận mã giảm giá nhé!"
+
         val minDelay = delayRange.value.start.toInt()
         val maxDelay = delayRange.value.endInclusive.toInt()
         zaloSendingEngine.startCampaign(
-            messageTemplate = messageContent.value,
+            messageTemplate = templateContent,
             delayMinSec = minDelay,
             delayMaxSec = maxDelay,
             autoAddFriend = autoAddFriend.value,

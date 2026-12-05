@@ -17,6 +17,7 @@ import com.gmail.nthai.domain.repository.CustomerRepository
 import com.gmail.nthai.domain.repository.SendingLogRepository
 import com.gmail.nthai.domain.repository.SimConfigRepository
 import com.gmail.nthai.domain.repository.TemplateRepository
+import com.gmail.nthai.domain.repository.FakeBlacklistRepository
 import com.gmail.nthai.domain.usecase.CalculateNextDelayUseCase
 import com.gmail.nthai.domain.usecase.ParseSpintaxUseCase
 import com.gmail.nthai.domain.usecase.ProcessSimSendingUseCase
@@ -40,11 +41,13 @@ class SmsSendingEngineTest {
     private val fakeTemplateRepository = FakeTemplateRepository()
     private val fakeSimConfigRepository = FakeSimConfigRepository()
     private val fakeSendingLogRepository = FakeSendingLogRepository()
+    private val fakeBlacklistRepository = FakeBlacklistRepository()
 
     private val processSimSendingUseCase = ProcessSimSendingUseCase(
         customerRepository = fakeCustomerRepository,
         simConfigRepository = fakeSimConfigRepository,
         sendingLogRepository = fakeSendingLogRepository,
+        blacklistRepository = fakeBlacklistRepository,
         parseSpintaxUseCase = ParseSpintaxUseCase(),
         validateConstraintUseCase = ValidateSendingConstraintUseCase(),
         calculateNextDelayUseCase = CalculateNextDelayUseCase(),
@@ -350,11 +353,14 @@ class SmsSendingEngineTest {
 
     private class FakeTemplateRepository : TemplateRepository {
         override fun getSelectedTemplate(): Flow<SmsTemplate?> = flowOf(SmsTemplate(content = "Xin chào"))
+        override fun getSelectedTemplateByType(type: String): Flow<SmsTemplate?> = flowOf(SmsTemplate(content = "Xin chào", type = type))
         override fun getAllTemplates(): Flow<List<SmsTemplate>> = flowOf(listOf(SmsTemplate(content = "Xin chào")))
+        override fun getTemplatesByType(type: String): Flow<List<SmsTemplate>> = flowOf(listOf(SmsTemplate(content = "Xin chào", type = type)))
         override fun getTemplateById(id: Long): Flow<SmsTemplate?> = flowOf(listOf(SmsTemplate(content = "Xin chào")).firstOrNull())
         override suspend fun saveTemplate(template: SmsTemplate): Long = 1L
         override suspend fun deleteTemplate(id: Long) {}
         override suspend fun setSelectedTemplate(id: Long) {}
+        override suspend fun setSelectedTemplateForType(id: Long, type: String) {}
     }
 
     private class FakeSendingLogRepository : SendingLogRepository {

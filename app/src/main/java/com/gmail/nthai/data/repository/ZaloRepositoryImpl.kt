@@ -38,7 +38,9 @@ class ZaloRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getPendingRecipients(): List<ZaloRecipient> {
-        return zaloRecipientDao.getPendingRecipientsList().map { it.toDomain() }
+        return zaloRecipientDao.getSelectedRecipientsList()
+            .filter { it.status == "PENDING" }
+            .map { it.toDomain() }
     }
 
     override suspend fun insertRecipients(recipients: List<ZaloRecipient>) {
@@ -86,6 +88,14 @@ class ZaloRepositoryImpl @Inject constructor(
 
     override suspend fun updateRecipientStatus(id: Long, status: String, note: String) {
         zaloRecipientDao.updateRecipientStatus(id, status, note)
+    }
+
+    override suspend fun updateRecipientSelection(id: Long, isSelected: Boolean) {
+        zaloRecipientDao.updateRecipientSelection(id, isSelected)
+    }
+
+    override suspend fun updateAllRecipientSelection(isSelected: Boolean) {
+        zaloRecipientDao.updateAllRecipientSelection(isSelected)
     }
 
     override suspend fun deleteRecipient(id: Long) {

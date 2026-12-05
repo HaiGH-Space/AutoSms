@@ -19,6 +19,7 @@ class ZaloMapperTest {
             phone = "0912345678",
             isZaloFriend = true,
             status = "SENT_SUCCESS",
+            isSelected = true,
             note = "Đã gửi qua Trợ năng Zalo",
             lastSentTime = 1700000000L,
             customFieldsJson = "{\"key\":\"value\"}"
@@ -31,6 +32,7 @@ class ZaloMapperTest {
         assertEquals("0912345678", domain.phone)
         assertEquals(true, domain.isZaloFriend)
         assertEquals(LogStatus.SENT_SUCCESS, domain.status)
+        assertEquals(true, domain.isSelected)
         assertEquals("Đã gửi qua Trợ năng Zalo", domain.note)
         assertEquals(1700000000L, domain.lastSentTime)
         assertEquals("{\"key\":\"value\"}", domain.customFieldsJson)
@@ -58,6 +60,7 @@ class ZaloMapperTest {
             phone = "0987654321",
             isZaloFriend = false,
             status = LogStatus.FAILED,
+            isSelected = false,
             note = "Số không tồn tại",
             lastSentTime = 1700001234L,
             customFieldsJson = "{}"
@@ -70,6 +73,7 @@ class ZaloMapperTest {
         assertEquals("0987654321", entity.phone)
         assertEquals(false, entity.isZaloFriend)
         assertEquals("FAILED", entity.status)
+        assertEquals(false, entity.isSelected)
         assertEquals("Số không tồn tại", entity.note)
         assertEquals(1700001234L, entity.lastSentTime)
         assertEquals("{}", entity.customFieldsJson)

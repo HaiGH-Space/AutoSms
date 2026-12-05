@@ -13,6 +13,12 @@ interface SmsTemplateDao {
     @Query("SELECT * FROM templates ORDER BY isSelected DESC, updatedAt DESC")
     fun getAllTemplates(): Flow<List<SmsTemplateEntity>>
 
+    @Query("SELECT * FROM templates WHERE type = :type ORDER BY isSelected DESC, updatedAt DESC")
+    fun getTemplatesByType(type: String): Flow<List<SmsTemplateEntity>>
+
+    @Query("SELECT * FROM templates WHERE isSelected = 1 AND type = :type LIMIT 1")
+    fun getSelectedTemplateByType(type: String): Flow<SmsTemplateEntity?>
+
     @Query("SELECT * FROM templates WHERE isSelected = 1 LIMIT 1")
     fun getSelectedTemplate(): Flow<SmsTemplateEntity?>
 
@@ -28,12 +34,21 @@ interface SmsTemplateDao {
     @Query("UPDATE templates SET isSelected = 0")
     suspend fun clearSelectedTemplates()
 
+    @Query("UPDATE templates SET isSelected = 0 WHERE type = :type")
+    suspend fun clearSelectedTemplatesByType(type: String)
+
     @Query("UPDATE templates SET isSelected = 1 WHERE id = :id")
     suspend fun markTemplateSelected(id: Long)
 
     @Transaction
     suspend fun setSelectedTemplate(selectedId: Long) {
         clearSelectedTemplates()
+        markTemplateSelected(selectedId)
+    }
+
+    @Transaction
+    suspend fun setSelectedTemplateForType(selectedId: Long, type: String) {
+        clearSelectedTemplatesByType(type)
         markTemplateSelected(selectedId)
     }
 }

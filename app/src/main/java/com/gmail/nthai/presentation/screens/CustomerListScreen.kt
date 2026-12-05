@@ -1,7 +1,10 @@
 package com.gmail.nthai.presentation.screens
 
+import android.content.Context
+import android.content.ContextWrapper
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -37,8 +40,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gmail.nthai.domain.model.Customer
 import com.gmail.nthai.presentation.components.ExcelImportDialogs
-import com.gmail.nthai.presentation.components.common.AutoSmsSearchBar
 import com.gmail.nthai.presentation.components.common.AutoSmsTopAppBar
+import com.gmail.nthai.presentation.components.common.CustomerSearchBarWithActions
 import com.gmail.nthai.presentation.components.customer.CustomerBottomSendingBar
 import com.gmail.nthai.presentation.components.customer.CustomerDetailDialog
 import com.gmail.nthai.presentation.components.customer.CustomerEmptyState
@@ -48,6 +51,7 @@ import com.gmail.nthai.presentation.components.customer.CustomerSelectionBar
 import com.gmail.nthai.presentation.components.customer.ResetStatusDialog
 import com.gmail.nthai.presentation.components.customer.SimSlotTabs
 import com.gmail.nthai.presentation.viewmodel.CustomerViewModel
+import com.gmail.nthai.util.PhoneNumberUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,10 +60,14 @@ fun CustomerListScreen(
     showTopBar: Boolean = true,
     onBack: (() -> Unit)? = null,
     onStartSending: (() -> Unit)? = null,
-    viewModel: CustomerViewModel = hiltViewModel()
+    viewModel: CustomerViewModel = LocalContext.current.findComponentActivity()?.let { activity ->
+        hiltViewModel(viewModelStoreOwner = activity)
+    } ?: hiltViewModel()
 ) {
     val context = LocalContext.current
-    val customers by viewModel.customersState.collectAsStateWithLifecycle()
+    val customerItems by viewModel.customerItemsState.collectAsStateWithLifecycle()
+    val allSelected by viewModel.allFilteredSelected.collectAsStateWithLifecycle()
+    val blacklistedPhones by viewModel.blacklistedPhones.collectAsStateWithLifecycle()
     val searchQuery by viewModel.query.collectAsStateWithLifecycle()
     val selectedFilter by viewModel.filter.collectAsStateWithLifecycle()
     val selectedCarrierFilter by viewModel.carrierFilter.collectAsStateWithLifecycle()
@@ -88,6 +96,19 @@ fun CustomerListScreen(
 
     LaunchedEffect(simSlot) {
         viewModel.selectSimSlot(simSlot)
+    }
+
+    val onToggleSelection = remember(viewModel) {
+        { customer: Customer -> viewModel.toggleCustomerSelection(customer) }
+    }
+    val onDeleteCustomer = remember(viewModel) {
+        { customer: Customer -> viewModel.deleteCustomer(customer) }
+    }
+    val onSelectCustomer = remember {
+        { customer: Customer -> selectedCustomer = customer }
+    }
+    val onAddToBlacklist = remember(viewModel) {
+        { customer: Customer -> viewModel.addToBlacklist(customer.phone, "Thêm từ danh sách khách hàng") }
     }
 
     Scaffold(
@@ -119,7 +140,7 @@ fun CustomerListScreen(
                                 tint = Color(0xFF171717)
                             )
                         }
-                        if (customers.isNotEmpty()) {
+                        if (customerItems.isNotEmpty()) {
                             IconButton(onClick = { showResetDialog = true }, enabled = !isSending) {
                                 Icon(
                                     Icons.Default.Refresh,
@@ -164,12 +185,15 @@ fun CustomerListScreen(
                 onSelectSimSlot = { viewModel.selectSimSlot(it) }
             )
 
-            // Search Bar
-            AutoSmsSearchBar(
+            // Search Bar & Actions
+            CustomerSearchBarWithActions(
                 query = searchQuery,
                 onQueryChange = { viewModel.updateSearchQuery(it) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = "Tìm theo tên, số điện thoại, mã HĐ..."
+                placeholder = "Tìm theo tên, số điện thoại, mã HĐ...",
+                onImportExcelClick = {
+                    filePickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                },
+                modifier = Modifier.fillMaxWidth()
             )
 
             // Filters Section
@@ -181,18 +205,17 @@ fun CustomerListScreen(
             )
 
             // Select All & Counters Bar
-            if (customers.isNotEmpty()) {
-                val allSelected = customers.all { it.isSelected }
+            if (customerItems.isNotEmpty()) {
                 CustomerSelectionBar(
                     allSelected = allSelected,
                     selectedCount = selectedCustomerCount,
-                    totalCount = customers.size,
+                    totalCount = customerItems.size,
                     onSelectAllChange = { viewModel.selectAll(it) }
                 )
             }
 
             // Customer List or Empty State
-            if (customers.isEmpty()) {
+            if (customerItems.isEmpty()) {
                 CustomerEmptyState(
                     onImportClick = {
                         filePickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -206,15 +229,23 @@ fun CustomerListScreen(
                         .weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(customers, key = { it.id }) { customer ->
+                    items(
+                        items = customerItems,
+                        key = { it.customer.id },
+                        contentType = { "customer_item" }
+                    ) { item ->
+                        val customer = item.customer
                         CustomerItemCard(
                             customer = customer,
-                            onToggleSelection = { viewModel.toggleCustomerSelection(customer) },
-                            onDelete = { viewModel.deleteCustomer(customer) },
-                            onClick = { selectedCustomer = customer }
+                            onToggleSelection = remember(customer) { { onToggleSelection(customer) } },
+                            onDelete = remember(customer) { { onDeleteCustomer(customer) } },
+                            onClick = remember(customer) { { onSelectCustomer(customer) } },
+                            isBlacklisted = item.isBlacklisted,
+                            onAddToBlacklist = remember(customer) { { onAddToBlacklist(customer) } },
+                            precomputedName = item.name
                         )
                     }
-                    item {
+                    item(key = "bottom_spacer", contentType = "spacer") {
                         Spacer(modifier = Modifier.height(60.dp))
                     }
                 }
@@ -223,8 +254,12 @@ fun CustomerListScreen(
     }
 
     selectedCustomer?.let { customer ->
+        val normalized = PhoneNumberUtils.normalizePhoneNumber(customer.phone)
+        val isBlacklisted = blacklistedPhones.contains(normalized)
         CustomerDetailDialog(
             customer = customer,
+            isBlacklisted = isBlacklisted,
+            onAddToBlacklist = { viewModel.addToBlacklist(customer.phone, "Thêm từ danh sách khách hàng") },
             onDismiss = { selectedCustomer = null }
         )
     }
@@ -270,4 +305,10 @@ fun CustomerListScreen(
             onDismiss = { showResetDialog = false }
         )
     }
+}
+
+internal tailrec fun Context.findComponentActivity(): ComponentActivity? = when (this) {
+    is ComponentActivity -> this
+    is ContextWrapper -> baseContext.findComponentActivity()
+    else -> null
 }

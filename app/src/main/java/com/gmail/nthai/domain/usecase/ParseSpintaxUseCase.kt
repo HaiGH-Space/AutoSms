@@ -56,11 +56,30 @@ class ParseSpintaxUseCase {
             key.contains("hạn") || key.contains("ngày")
         }?.value ?: ""
 
-        result = result.replace("{Ten_KH}", name)
-            .replace("{So_Tien}", formattedAmount)
-            .replace("{Ma_HD}", contractId)
-            .replace("{Ngay_Han}", dueDate)
-            .replace("{SDT}", customer.phone)
+        val namePlaceholders = listOf("{Ten_KH}", "{ten_khach}", "{Ten_Khach}", "{TEN_KHACH}", "{ten}", "{tên}", "{Name}", "{name}")
+        for (ph in namePlaceholders) {
+            result = result.replace(ph, name, ignoreCase = true)
+        }
+
+        val phonePlaceholders = listOf("{SDT}", "{sdt}", "{SĐT}", "{sđt}", "{Phone}", "{phone}")
+        for (ph in phonePlaceholders) {
+            result = result.replace(ph, customer.phone, ignoreCase = true)
+        }
+
+        val amountPlaceholders = listOf("{So_Tien}", "{so_tien}", "{So_tien}", "{SO_TIEN}", "{sotien}", "{Amount}", "{amount}")
+        for (ph in amountPlaceholders) {
+            result = result.replace(ph, formattedAmount, ignoreCase = true)
+        }
+
+        val contractPlaceholders = listOf("{Ma_HD}", "{ma_hd}", "{mahd}", "{Contract_Id}", "{contract_id}")
+        for (ph in contractPlaceholders) {
+            result = result.replace(ph, contractId, ignoreCase = true)
+        }
+
+        val dueDatePlaceholders = listOf("{Ngay_Han}", "{ngay_han}", "{ngayhan}", "{Due_Date}", "{due_date}")
+        for (ph in dueDatePlaceholders) {
+            result = result.replace(ph, dueDate, ignoreCase = true)
+        }
 
         while (SPINTAX_REGEX.containsMatchIn(result)) {
             result = SPINTAX_REGEX.replace(result) { matchResult ->
