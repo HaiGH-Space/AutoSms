@@ -5,12 +5,19 @@
 
   <p>
     <img src="https://img.shields.io/badge/Platform-Android_8.0+-3DDC84?style=flat&logo=android&logoColor=white" alt="Android Version">
-    <img src="https://img.shields.io/badge/Version-0.2.1_(Code_12)-blue?style=flat" alt="App Version">
+    <img src="https://img.shields.io/badge/Version-1.0.0-blue?style=flat" alt="App Version">
     <img src="https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=flat&logo=kotlin&logoColor=white" alt="Kotlin Version">
     <img src="https://img.shields.io/badge/UI-Jetpack_Compose_Material_3-4285F4?style=flat&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose">
     <img src="https://img.shields.io/badge/Architecture-Clean_Architecture-brightgreen?style=flat" alt="Clean Architecture">
     <img src="https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=flat&logo=githubactions&logoColor=white" alt="GitHub Actions">
   </p>
+
+  <p style="margin-top: 15px;">
+    <a href="https://github.com/HaiGH-Space/AutoSms/releases/latest">
+      <img src="https://img.shields.io/badge/📥_T%E1%BA%A2I_XU%E1%BB%90NG_APK_M%E1%BB%9AI_NH%E1%BA%A4T-DOWNLOAD_APK-brightgreen?style=for-the-badge&logo=android&logoColor=white" alt="Download APK">
+    </a>
+  </p>
+  <p><em>👉 Dành cho người dùng thông thường (Low-tech): Nhấn vào nút xanh bên trên để tải và cài đặt phiên bản AutoSms mới nhất.</em></p>
 </div>
 
 ---
