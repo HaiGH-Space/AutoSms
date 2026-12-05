@@ -1,15 +1,15 @@
 {
-    "versionCode": 12,
-    "versionName": "0.2.0-hotfix",
+    "versionCode": 10090,
+    "versionName": "1.0.0",
     "releaseType": "official",
-    "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/download/v0.2.0-hotfix/AutoSms-v0.2.0-hotfix.apk",
+    "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/download/v1.0.0/AutoSms-v1.0.0.apk",
     "releaseNotes": "[B\u1ea2N V\u00c1 N\u00d3NG 0.2.0-HOTFIX]\n- C\u1ea3i thi\u1ec7n c\u01a1 ch\u1ebf ki\u1ec3m tra v\u00e0 c\u1eadp nh\u1eadt \u1ee9ng d\u1ee5ng t\u1ef1 \u0111\u1ed9ng tr\u1ef1c ti\u1ebfp trong \u1ee9ng d\u1ee5ng.",
     "forceUpdate": false,
     "release": {
-        "versionCode": 12,
-        "versionName": "0.2.0-hotfix",
+        "versionCode": 10090,
+        "versionName": "1.0.0",
         "releaseType": "official",
-        "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/download/v0.2.0-hotfix/AutoSms-v0.2.0-hotfix.apk",
+        "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/download/v1.0.0/AutoSms-v1.0.0.apk",
         "releaseNotes": "[B\u1ea2N V\u00c1 N\u00d3NG 0.2.0-HOTFIX]\n- C\u1ea3i thi\u1ec7n c\u01a1 ch\u1ebf ki\u1ec3m tra v\u00e0 c\u1eadp nh\u1eadt \u1ee9ng d\u1ee5ng t\u1ef1 \u0111\u1ed9ng tr\u1ef1c ti\u1ebfp trong \u1ee9ng d\u1ee5ng.",
         "forceUpdate": false
     },
