@@ -29,7 +29,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "./gradlew :app:syncUpdateJson -PVERSION_NAME=${nextRelease.version} && ./gradlew assembleRelease -PVERSION_NAME=${nextRelease.version}"
+        "prepareCmd": "./gradlew :app:syncUpdateJson -PVERSION_NAME=${nextRelease.version} && ./gradlew assembleRelease -PVERSION_NAME=${nextRelease.version} && cp app/build/outputs/apk/release/*.apk app/build/outputs/apk/release/AutoSms-stable.apk"
       }
     ],
     [
@@ -46,9 +46,14 @@
       {
         "assets": [
           {
-            "path": "app/build/outputs/apk/release/*.apk",
+            "path": "app/build/outputs/apk/release/AutoSms-v*.apk",
             "name": "AutoSms-v${nextRelease.version}.apk",
             "label": "AutoSms v${nextRelease.version}"
+          },
+          {
+            "path": "app/build/outputs/apk/release/AutoSms-stable.apk",
+            "name": "AutoSms-stable.apk",
+            "label": "AutoSms Stable (Latest)"
           }
         ]
       }
