@@ -13,11 +13,10 @@
   </p>
 
   <p style="margin-top: 15px;">
-    <a href="https://github.com/HaiGH-Space/AutoSms/releases/latest">
+    <a href="https://github.com/HaiGH-Space/AutoSms/releases/latest/download/AutoSms-v1.0.0.apk">
       <img src="https://img.shields.io/badge/📥_T%E1%BA%A2I_XU%E1%BB%90NG_APK_M%E1%BB%9AI_NH%E1%BA%A4T-DOWNLOAD_APK-brightgreen?style=for-the-badge&logo=android&logoColor=white" alt="Download APK">
     </a>
   </p>
-  <p><em>👉 Dành cho người dùng thông thường (Low-tech): Nhấn vào nút xanh bên trên để tải và cài đặt phiên bản AutoSms mới nhất.</em></p>
 </div>
 
 ---
