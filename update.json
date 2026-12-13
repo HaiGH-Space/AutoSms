@@ -4,14 +4,14 @@
     "releaseType": "official",
     "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/latest/download/AutoSms-stable.apk",
     "releaseNotes": "- Bổ sung tính năng Gọi thoại tự động (Auto Call) với cửa sổ nổi hiển thị đầy đủ tên người gọi, theo dõi thời lượng cuộc gọi và tự động khởi chạy chiến dịch mượt mà sau khi cấp quyền.\n- Tích hợp tính năng Quản lý danh sách đen giúp tự động lọc và chặn số điện thoại không mong muốn trên SMS, Cuộc gọi và Zalo.\n- Nâng cấp Zalo: Bổ sung checkbox chọn/bỏ chọn linh hoạt từng người nhận trong danh sách chiến dịch.\n- Hỗ trợ chọn cột dữ liệu linh hoạt khi nhập danh sách khách hàng từ file Excel.\n- Cải tiến giao diện & điều hướng: Tái cấu trúc màn hành Quản lý (di chuyển Cấu hánh Zalo & Gọi thoại sang tab Quản lý) làm gọn giao diện chính, kết hợp tối ưu hiệu năng danh sách khách hàng.\n- Tester: Công Tình",
-    "forceUpdate": false,
+    "forceUpdate": true,
     "release": {
         "versionCode": 10190,
         "versionName": "1.0.1",
         "releaseType": "official",
         "downloadUrl": "https://github.com/HaiGH-Space/AutoSms/releases/latest/download/AutoSms-stable.apk",
         "releaseNotes": "- Bổ sung tính năng Gọi thoại tự động (Auto Call) với cửa sổ nổi hiển thị đầy đủ tên người gọi, theo dõi thời lượng cuộc gọi và tự động khởi chạy chiến dịch mượt mà sau khi cấp quyền.\n- Tích hợp tính năng Quản lý danh sách đen giúp tự động lọc và chặn số điện thoại không mong muốn trên SMS, Cuộc gọi và Zalo.\n- Nâng cấp Zalo: Bổ sung checkbox chọn/bỏ chọn linh hoạt từng người nhận trong danh sách chiến dịch.\n- Hỗ trợ chọn cột dữ liệu linh hoạt khi nhập danh sách khách hàng từ file Excel.\n- Cải tiến giao diện & điều hướng: Tái cấu trúc màn hành Quản lý (di chuyển Cấu hánh Zalo & Gọi thoại sang tab Quản lý) làm gọn giao diện chính, kết hợp tối ưu hiệu năng danh sách khách hàng.\n- Tester: Công Tình",
-        "forceUpdate": false
+        "forceUpdate": true
     },
     "prerelease": {
         "versionCode": 2127,
